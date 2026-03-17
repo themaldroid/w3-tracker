@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Web3 Airdrop Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #060810;
+  --bg2: #0c0e18;
+  --bg3: #111422;
+  --bg4: #171a2b;
+  --bg5: #1d2035;
+  --glow-cyan: #00e5ff;
+  --glow-purple: #c990ff;
+  --glow-pink: #ff85c2;
+  --glow-green: #00ffb3;
+  --glow-amber: #ffc166;
+  --text: #f4f6ff;
+  --text2: #b0bcd8;
+  --text3: #6e7da0;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --border3: rgba(255,255,255,0.2);
+  --radius: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;font-size:15px}
+
+/* Ambient background */
+body::before{content:'';position:fixed;top:-200px;left:-200px;width:600px;height:600px;background:radial-gradient(circle,rgba(182,109,255,0.06) 0%,transparent 70%);pointer-events:none;z-index:0}
+body::after{content:'';position:fixed;bottom:-200px;right:-200px;width:600px;height:600px;background:radial-gradient(circle,rgba(0,229,255,0.05) 0%,transparent 70%);pointer-events:none;z-index:0}
+
+/* Topbar */
+.topbar{position:sticky;top:0;z-index:100;background:rgba(6,8,16,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 2rem;height:62px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Syne',sans-serif;font-weight:800;font-size:18px;color:var(--text);letter-spacing:-0.02em}
+.logo-gem{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,#b66dff,#00e5ff);display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 0 16px rgba(182,109,255,0.4)}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.saved-indicator{font-size:12px;color:var(--text3);font-family:'DM Mono',monospace}
+
+/* Main */
+.main{max-width:1440px;margin:0 auto;padding:2rem 2rem 4rem;position:relative;z-index:1}
+
+/* Page header */
+.page-hdr{margin-bottom:2rem}
+.page-hdr h1{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;letter-spacing:-0.03em;background:linear-gradient(135deg,#f4f6ff 30%,#c990ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:5px}
+.page-hdr p{font-size:14px;color:var(--text3)}
+.hdr-top{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:1.5rem}
+.hdr-btns{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Buttons */
+.btn{padding:9px 18px;font-size:14px;font-family:'DM Sans',sans-serif;font-weight:500;border-radius:var(--radius);cursor:pointer;border:none;transition:all 0.2s;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.btn-ghost{background:var(--bg3);color:var(--text2);border:1px solid var(--border2)}
+.btn-ghost:hover{background:var(--bg4);color:var(--text);border-color:var(--border3)}
+.btn-primary{background:linear-gradient(135deg,#b66dff,#6e8bff);color:#fff;box-shadow:0 0 20px rgba(182,109,255,0.3)}
+.btn-primary:hover{box-shadow:0 0 28px rgba(182,109,255,0.5);transform:translateY(-1px)}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-danger-sm{background:rgba(255,80,80,0.1);color:#ff7070;border:1px solid rgba(255,80,80,0.25);font-size:12px;padding:5px 12px}
+.btn-danger-sm:hover{background:rgba(255,80,80,0.2)}
+.btn-success-sm{background:rgba(0,255,179,0.1);color:#00ffb3;border:1px solid rgba(0,255,179,0.25);font-size:12px;padding:5px 12px}
+.btn-success-sm:hover{background:rgba(0,255,179,0.18)}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:1.75rem}
+.stat{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px;position:relative;overflow:hidden;transition:border-color 0.2s,transform 0.2s}
+.stat:hover{border-color:var(--border2);transform:translateY(-1px)}
+.stat::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.02),transparent);pointer-events:none}
+.stat-glow{position:absolute;top:-30px;right:-30px;width:80px;height:80px;border-radius:50%;opacity:0.15;pointer-events:none}
+.stat-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;font-weight:600;margin-bottom:10px}
+.stat-val{font-size:30px;font-weight:700;font-family:'Syne',sans-serif;letter-spacing:-0.02em;color:var(--text)}
+.stat-sub{font-size:12px;color:var(--text2);margin-top:4px}
+.stat-val.cyan{color:var(--glow-cyan)}
+.stat-val.purple{color:var(--glow-purple)}
+.stat-val.green{color:var(--glow-green)}
+.stat-val.amber{color:var(--glow-amber)}
+.stat-val.pink{color:var(--glow-pink)}
+
+/* Tabs */
+.tabs{display:flex;gap:2px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:3px;margin-bottom:1.5rem;width:fit-content}
+.tab{padding:6px 16px;font-size:13px;font-weight:500;border-radius:7px;cursor:pointer;color:var(--text2);transition:all 0.2s;border:none;background:none;font-family:'DM Sans',sans-serif}
+.tab.active{background:var(--bg4);color:var(--text);box-shadow:0 0 0 1px var(--border2)}
+
+/* Filter bar */
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:1rem}
+.filter-bar input,.filter-bar select{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:8px 13px;font-size:14px;font-family:'DM Sans',sans-serif;color:var(--text);outline:none;transition:border-color 0.2s}
+.filter-bar input{min-width:200px;flex:1}
+.filter-bar input:focus,.filter-bar select:focus{border-color:rgba(182,109,255,0.4);box-shadow:0 0 0 3px rgba(182,109,255,0.08)}
+.filter-bar select option{background:#111422}
+
+/* Table */
+.tbl-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:960px}
+thead th{background:var(--bg3);color:var(--text2);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:0.07em;padding:11px 14px;text-align:left;border-bottom:1px solid var(--border);cursor:pointer;user-select:none;white-space:nowrap;transition:color 0.2s}
+thead th:hover{color:var(--text)}
+thead th.sorted{color:var(--glow-purple)}
+.si{margin-left:4px;opacity:0.3;font-size:10px}
+thead th.sorted .si{opacity:1}
+tbody tr{border-bottom:1px solid var(--border);transition:background 0.15s;cursor:pointer}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:rgba(255,255,255,0.03)}
+tbody td{padding:13px 14px;vertical-align:middle;color:var(--text)}
+
+/* Badges */
+.badge{display:inline-flex;align-items:center;font-size:12px;padding:4px 10px;border-radius:20px;font-weight:500;white-space:nowrap;border:1px solid transparent}
+.b-active{background:rgba(0,255,179,0.1);color:#00ffb3;border-color:rgba(0,255,179,0.2)}
+.b-claim{background:rgba(255,193,102,0.1);color:#ffc166;border-color:rgba(255,193,102,0.2)}
+.b-done{background:rgba(110,139,255,0.1);color:#8ba0ff;border-color:rgba(110,139,255,0.2)}
+.b-wait{background:rgba(0,229,255,0.1);color:#00e5ff;border-color:rgba(0,229,255,0.2)}
+.b-dead{background:rgba(255,255,255,0.05);color:var(--text3);border-color:var(--border)}
+.b-high{background:rgba(255,100,100,0.1);color:#ff7070;border-color:rgba(255,100,100,0.2)}
+.b-med{background:rgba(255,193,102,0.1);color:#ffc166;border-color:rgba(255,193,102,0.2)}
+.b-low{background:rgba(0,255,179,0.1);color:#00ffb3;border-color:rgba(0,255,179,0.2)}
+.b-unknown{background:rgba(255,255,255,0.05);color:var(--text3);border-color:var(--border)}
+.b-testnet{background:rgba(201,144,255,0.1);color:#c990ff;border-color:rgba(201,144,255,0.2)}
+.b-mainnet{background:rgba(0,255,179,0.1);color:#00ffb3;border-color:rgba(0,255,179,0.2)}
+.b-social{background:rgba(255,133,194,0.1);color:#ff85c2;border-color:rgba(255,133,194,0.2)}
+.b-defi{background:rgba(0,229,255,0.1);color:#00e5ff;border-color:rgba(0,229,255,0.2)}
+.b-nft{background:rgba(255,193,102,0.1);color:#ffc166;border-color:rgba(255,193,102,0.2)}
+.b-gaming{background:rgba(139,160,255,0.1);color:#8ba0ff;border-color:rgba(139,160,255,0.2)}
+.b-infra{background:rgba(255,255,255,0.05);color:var(--text2);border-color:var(--border)}
+
+/* Progress */
+.prog-wrap{min-width:110px}
+.prog-info{font-size:12px;color:var(--text2);font-family:'DM Mono',monospace;margin-bottom:5px}
+.prog-bar{height:4px;background:var(--bg4);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;border-radius:2px;transition:width 0.4s ease}
+.prog-cyan{background:linear-gradient(90deg,#00e5ff,#00ffb3)}
+.prog-amber{background:linear-gradient(90deg,#ffc166,#ff85c2)}
+.prog-red{background:linear-gradient(90deg,#ff7070,#ff85c2)}
+.prog-gray{background:var(--bg5)}
+
+/* Deadline */
+.dl-ok{color:#00ffb3;font-size:13px;font-family:'DM Mono',monospace}
+.dl-soon{color:#ffc166;font-size:13px;font-weight:500;font-family:'DM Mono',monospace}
+.dl-urgent{color:#ff7070;font-size:13px;font-weight:500;font-family:'DM Mono',monospace}
+.dl-past{color:var(--text3);font-size:13px;text-decoration:line-through;font-family:'DM Mono',monospace}
+.dl-none{color:var(--text3);font-size:13px}
+
+/* Reward */
+.reward-good{color:#00ffb3;font-weight:600;font-family:'DM Mono',monospace;font-size:14px}
+.reward-tba{color:var(--text3);font-size:13px}
+
+/* Actions */
+.act-btns{display:flex;gap:4px;align-items:center}
+.act-icon{background:none;border:1px solid var(--border);border-radius:6px;padding:5px 10px;font-size:12px;cursor:pointer;color:var(--text2);transition:all 0.15s;font-family:'DM Sans',sans-serif}
+.act-icon:hover{background:var(--bg4);border-color:var(--border2);color:var(--text)}
+.del-icon{background:none;border:none;cursor:pointer;color:var(--text3);font-size:15px;padding:3px 5px;border-radius:4px;transition:color 0.15s;line-height:1}
+.del-icon:hover{color:#ff7070}
+
+/* Total row */
+.total-row{font-size:12px;color:var(--text3);text-align:right;margin:8px 0 1.5rem;font-family:'DM Mono',monospace}
+
+/* Empty */
+.empty-state{text-align:center;padding:4rem 2rem;color:var(--text3)}
+.empty-state .empty-icon{font-size:40px;margin-bottom:12px}
+.empty-state p{font-size:15px}
+
+/* ===== DETAIL PANEL ===== */
+.detail-overlay{display:none;position:fixed;inset:0;background:rgba(6,8,16,0.7);backdrop-filter:blur(8px);z-index:200;align-items:flex-start;justify-content:flex-end}
+.detail-overlay.open{display:flex}
+.detail-panel{background:var(--bg2);border-left:1px solid var(--border2);width:min(540px,100vw);height:100vh;overflow-y:auto;display:flex;flex-direction:column;animation:slideIn 0.25s ease}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+.detail-hdr{padding:1.5rem;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg2);z-index:10;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.detail-hdr-left{flex:1}
+.detail-project-name{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--text);letter-spacing:-0.02em;margin-bottom:8px}
+.detail-badges{display:flex;gap:6px;flex-wrap:wrap}
+.detail-close{background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:7px 12px;cursor:pointer;color:var(--text2);font-size:14px;line-height:1;transition:all 0.15s;flex-shrink:0}
+.detail-close:hover{background:var(--bg4);color:var(--text)}
+.detail-body{padding:1.5rem;flex:1}
+.detail-section{margin-bottom:1.75rem}
+.detail-section-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--text2);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.detail-section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.detail-field{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:12px}
+.detail-field-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:5px;font-weight:600}
+.detail-field-val{font-size:15px;color:var(--text);font-weight:500}
+.detail-field-val.mono{font-family:'DM Mono',monospace;font-size:14px}
+.detail-field-val a{color:#00e5ff;text-decoration:none}
+.detail-field-val a:hover{text-decoration:underline}
+.detail-notes-box{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:14px;font-size:14px;color:var(--text2);line-height:1.8;white-space:pre-wrap;word-break:break-word}
+.detail-prog-big{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.detail-prog-nums{display:flex;align-items:baseline;gap:6px;margin-bottom:10px}
+.detail-prog-done{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:var(--glow-cyan)}
+.detail-prog-sep{font-size:16px;color:var(--text3)}
+.detail-prog-total{font-family:'Syne',sans-serif;font-size:24px;font-weight:700;color:var(--text2)}
+.detail-prog-pct{font-size:13px;color:var(--text3);margin-left:auto;font-family:'DM Mono',monospace}
+.detail-prog-bar-big{height:6px;background:var(--bg5);border-radius:3px;overflow:hidden}
+.detail-prog-fill-big{height:100%;border-radius:3px;background:linear-gradient(90deg,#00e5ff,#00ffb3);transition:width 0.5s ease}
+
+/* Task List */
+.task-add-row{display:flex;gap:8px;margin-bottom:12px}
+.task-add-row input{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px;font-size:14px;font-family:'DM Sans',sans-serif;color:var(--text);outline:none}
+.task-add-row input:focus{border-color:rgba(182,109,255,0.4)}
+.task-add-row select{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:8px 10px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);outline:none}
+.task-add-row select option{background:#111422}
+.task-list{display:flex;flex-direction:column;gap:6px}
+.task-item{display:flex;align-items:flex-start;gap:10px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:11px 13px;transition:border-color 0.2s}
+.task-item:hover{border-color:var(--border2)}
+.task-item.done-task{opacity:0.5}
+.task-check{width:18px;height:18px;border:1px solid var(--border2);border-radius:4px;cursor:pointer;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all 0.15s;background:transparent}
+.task-check.checked{background:var(--glow-cyan);border-color:var(--glow-cyan);color:#060810;font-size:11px}
+.task-check:hover{border-color:var(--glow-cyan)}
+.task-content{flex:1;min-width:0}
+.task-name{font-size:14px;color:var(--text);line-height:1.4}
+.task-item.done-task .task-name{text-decoration:line-through;color:var(--text3)}
+.task-meta{display:flex;gap:8px;margin-top:5px;align-items:center;flex-wrap:wrap}
+.task-cat{font-size:11px;color:var(--text2);background:var(--bg4);padding:2px 8px;border-radius:20px;border:1px solid var(--border)}
+.task-freq{font-size:11px;color:var(--glow-purple);background:rgba(182,109,255,0.08);padding:2px 8px;border-radius:20px;border:1px solid rgba(182,109,255,0.15)}
+.task-del{background:none;border:none;cursor:pointer;color:var(--text3);font-size:13px;padding:2px 4px;flex-shrink:0;line-height:1;margin-top:1px}
+.task-del:hover{color:#ff7070}
+
+/* Wallet list */
+.wallet-list{display:flex;flex-direction:column;gap:6px}
+.wallet-item{display:flex;align-items:center;gap:10px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:11px 13px}
+.wallet-addr{font-family:'DM Mono',monospace;font-size:13px;color:var(--glow-cyan);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wallet-label{font-size:12px;color:var(--text2);flex-shrink:0}
+.wallet-del{background:none;border:none;cursor:pointer;color:var(--text3);font-size:13px;flex-shrink:0}
+.wallet-del:hover{color:#ff7070}
+.wallet-add-row{display:flex;gap:8px;margin-bottom:10px}
+.wallet-add-row input{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px;font-size:13px;font-family:'DM Mono',monospace;color:var(--text);outline:none}
+.wallet-add-row input:focus{border-color:rgba(0,229,255,0.4)}
+
+/* Log */
+.log-list{display:flex;flex-direction:column;gap:6px}
+.log-item{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:11px 13px;position:relative}
+.log-date{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:4px}
+.log-text{font-size:14px;color:var(--text2);line-height:1.6}
+.log-del{position:absolute;top:9px;right:9px;background:none;border:none;cursor:pointer;color:var(--text3);font-size:13px}
+.log-del:hover{color:#ff7070}
+.log-add-row{display:flex;gap:8px;margin-bottom:10px}
+.log-add-row input{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px;font-size:14px;font-family:'DM Sans',sans-serif;color:var(--text);outline:none}
+.log-add-row input:focus{border-color:rgba(0,229,255,0.4)}
+
+/* Modal (Add/Edit Project) */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(6,8,16,0.75);backdrop-filter:blur(8px);z-index:300;align-items:center;justify-content:center;padding:1.5rem;overflow-y:auto}
+.modal-overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-xl);padding:1.75rem;width:min(520px,100%);max-height:90vh;overflow-y:auto;animation:modalIn 0.2s ease}
+@keyframes modalIn{from{transform:scale(0.96) translateY(10px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem}
+.modal-hdr h3{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--text)}
+.modal-close{background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:6px 10px;cursor:pointer;color:var(--text2);font-size:15px;line-height:1}
+.modal-close:hover{color:var(--text)}
+.sep{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:0.09em;border-bottom:1px solid var(--border);padding-bottom:6px;margin:14px 0 10px}
+.form-row{margin-bottom:10px}
+.form-row label{display:block;font-size:11px;color:var(--text2);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.06em;font-weight:600}
+.form-row input,.form-row select,.form-row textarea{width:100%;padding:9px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.2s}
+.form-row input:focus,.form-row select:focus,.form-row textarea:focus{border-color:rgba(182,109,255,0.4);box-shadow:0 0 0 3px rgba(182,109,255,0.08)}
+.form-row textarea{height:70px;resize:vertical}
+.form-row select option{background:#111422}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+
+/* Toast */
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(12px);background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:10px 20px;border-radius:var(--radius);font-size:13px;z-index:999;opacity:0;transition:opacity 0.25s,transform 0.25s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.success{border-color:rgba(0,255,179,0.3);color:#00ffb3}
+
+/* Chain mono */
+.chain-txt{font-size:13px;color:var(--text2);font-family:'DM Mono',monospace}
+.proj-link{font-size:12px;color:#00e5ff;text-decoration:none;opacity:0.8}
+.proj-link:hover{opacity:1}
+
+/* Social media links */
+.socmed-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.socmed-item{display:flex;align-items:center;gap:10px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:10px 13px;text-decoration:none;transition:border-color 0.2s,background 0.2s}
+.socmed-item:hover{border-color:var(--border2);background:var(--bg4)}
+.socmed-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.socmed-info{flex:1;min-width:0}
+.socmed-name{font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:0.05em;font-weight:600;margin-bottom:2px}
+.socmed-val{font-size:13px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.socmed-del{background:none;border:none;cursor:pointer;color:var(--text3);font-size:13px;flex-shrink:0}
+.socmed-del:hover{color:#ff7070}
+.socmed-add-row{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.socmed-add-row select{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:8px 10px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);outline:none;min-width:130px}
+.socmed-add-row select option{background:#111422}
+.socmed-add-row input{flex:1;min-width:140px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);outline:none}
+.socmed-add-row input:focus,.socmed-add-row select:focus{border-color:rgba(182,109,255,0.4)}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bg5);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--border2)}
+
+@media(max-width:640px){.main{padding:1rem}.topbar{padding:0 1rem}.fg2,.fg3{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.detail-grid{grid-template-columns:1fr}}
+
+/* Nav tabs top */
+.nav-tabs{display:flex;gap:2px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:3px;margin-bottom:2rem;width:fit-content}
+.nav-tab{padding:7px 20px;font-size:13px;font-weight:500;border-radius:7px;cursor:pointer;color:var(--text2);transition:all 0.2s;border:none;background:none;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:7px}
+.nav-tab.active{background:var(--bg4);color:var(--text);box-shadow:0 0 0 1px var(--border2)}
+.nav-tab:hover:not(.active){color:var(--text)}
+
+/* Page sections */
+.page-section{display:none}
+.page-section.active{display:block}
+
+/* Akun page */
+.akun-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:1.25rem}
+.akun-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px;position:relative;transition:border-color 0.2s,transform 0.2s;cursor:pointer}
+.akun-card:hover{border-color:var(--border2);transform:translateY(-1px)}
+.akun-card-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.akun-avatar{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;font-weight:700;font-family:'Syne',sans-serif}
+.akun-name{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--text);margin-bottom:2px}
+.akun-desc{font-size:12px;color:var(--text3);line-height:1.5}
+.akun-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.akun-tag{font-size:11px;background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:2px 9px;color:var(--text2)}
+.akun-wallets{margin-top:12px;border-top:1px solid var(--border);padding-top:12px}
+.akun-wallet-row{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.akun-wallet-addr{font-family:'DM Mono',monospace;font-size:12px;color:var(--glow-cyan);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.akun-wallet-lbl{font-size:11px;color:var(--text3);flex-shrink:0}
+.akun-projects{margin-top:10px;font-size:12px;color:var(--text3)}
+.akun-projects span{color:var(--glow-purple);font-weight:600}
+.akun-actions{display:flex;gap:6px;margin-top:12px}
+.akun-empty{text-align:center;padding:4rem 2rem;color:var(--text3)}
+.akun-empty .empty-icon{font-size:40px;margin-bottom:12px}
+
+/* Akun detail panel */
+.akun-detail-overlay{display:none;position:fixed;inset:0;background:rgba(6,8,16,0.7);backdrop-filter:blur(8px);z-index:200;align-items:flex-start;justify-content:flex-end}
+.akun-detail-overlay.open{display:flex}
+.akun-detail-panel{background:var(--bg2);border-left:1px solid var(--border2);width:min(540px,100vw);height:100vh;overflow-y:auto;display:flex;flex-direction:column;animation:slideIn 0.25s ease}
+
+/* GSheets sync */
+.gsync-bar{display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:8px 14px;margin-bottom:1.25rem;flex-wrap:wrap}
+.gsync-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;transition:background 0.3s}
+.gsync-dot.connected{background:#00ffb3;box-shadow:0 0 6px #00ffb3}
+.gsync-dot.disconnected{background:var(--text3)}
+.gsync-dot.syncing{background:#ffc166;animation:pulse 0.8s infinite}
+.gsync-status{font-size:12px;color:var(--text2);font-family:'DM Mono',monospace;flex:1}
+.gsync-url-input{flex:1;min-width:180px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:6px 10px;font-size:12px;font-family:'DM Mono',monospace;color:var(--text);outline:none}
+.gsync-url-input:focus{border-color:rgba(0,255,179,0.4)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-gem">⬡</div>
+    W3 Tracker
+  </div>
+  <div class="topbar-right">
+    <span class="saved-indicator" id="saved-txt"></span>
+    <button class="btn btn-ghost btn-sm" onclick="openGSyncModal()" title="Sinkronisasi Google Sheets" style="gap:6px">
+      <span id="gsync-topbar-dot" style="width:7px;height:7px;border-radius:50%;background:var(--text3);display:inline-block;flex-shrink:0"></span>
+      Google Sheets
+    </button>
+  </div>
+</div>
+
+<div class="main">
+  <div class="page-hdr">
+    <div class="hdr-top">
+      <div>
+        <h1 id="page-title">Airdrop Dashboard</h1>
+        <p id="page-sub">Pantau semua proyek web3, task, wallet & reward kamu</p>
+      </div>
+      <div class="hdr-btns" id="hdr-btns-dashboard">
+        <button class="btn btn-ghost btn-sm" onclick="exportCSV()">⬇ CSV</button>
+        <button class="btn btn-ghost btn-sm" onclick="exportJSON()">💾 Backup</button>
+        <button class="btn btn-ghost btn-sm" onclick="document.getElementById('imp').click()">⬆ Import</button>
+        <button class="btn btn-primary" onclick="openAddModal()">+ Tambah Proyek</button>
+      </div>
+      <div class="hdr-btns" id="hdr-btns-akun" style="display:none">
+        <button class="btn btn-primary" onclick="openAkunModal()">+ Tambah Akun</button>
+      </div>
+      <input type="file" id="imp" accept=".json" style="display:none" onchange="importJSON(this)">
+    </div>
+  </div>
+
+  <!-- Nav Tabs -->
+  <div class="nav-tabs">
+    <button class="nav-tab active" id="tab-dashboard" onclick="switchTab('dashboard')">📊 Dashboard</button>
+    <button class="nav-tab" id="tab-akun" onclick="switchTab('akun')">👤 Akun</button>
+  </div>
+
+  <!-- DASHBOARD PAGE -->
+  <div class="page-section active" id="section-dashboard">
+    <div class="stats" id="stats"></div>
+    <div class="filter-bar">
+      <input type="text" id="srch" placeholder="🔍  Cari proyek..." oninput="renderTable()">
+      <select id="fSt" onchange="renderTable()">
+        <option value="">Semua Status</option>
+        <option>Active</option><option>Claim</option><option>Done</option><option>Waiting</option><option>Dead</option>
+      </select>
+      <select id="fTy" onchange="renderTable()">
+        <option value="">Semua Tipe</option>
+        <option>Testnet</option><option>Mainnet</option><option>Social Task</option><option>DeFi</option><option>NFT</option><option>Gaming</option><option>Infrastructure</option>
+      </select>
+      <select id="fPr" onchange="renderTable()">
+        <option value="">Semua Prioritas</option>
+        <option>High</option><option>Medium</option><option>Low</option>
+      </select>
+      <select id="fCh" onchange="renderTable()">
+        <option value="">Semua Chain</option>
+      </select>
+      <select id="fDl" onchange="renderTable()">
+        <option value="">Semua Deadline</option>
+        <option value="urgent">Mendesak (&lt;3 hari)</option>
+        <option value="soon">Segera (&lt;7 hari)</option>
+        <option value="none">Tanpa Deadline</option>
+      </select>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th onclick="srt('name')" style="min-width:150px">Proyek <span class="si" id="s-name">↕</span></th>
+            <th onclick="srt('chain')" style="min-width:90px">Chain <span class="si" id="s-chain">↕</span></th>
+            <th style="min-width:95px">Tipe</th>
+            <th onclick="srt('status')" style="min-width:85px">Status <span class="si" id="s-status">↕</span></th>
+            <th style="min-width:130px">Progress Task</th>
+            <th onclick="srt('deadline')" style="min-width:115px">Deadline <span class="si" id="s-deadline">↕</span></th>
+            <th onclick="srt('reward')" style="min-width:105px">Est. Reward <span class="si" id="s-reward">↕</span></th>
+            <th onclick="srt('accounts')" style="min-width:75px">Akun <span class="si" id="s-accounts">↕</span></th>
+            <th onclick="srt('priority')" style="min-width:85px">Prioritas <span class="si" id="s-priority">↕</span></th>
+            <th style="min-width:90px">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div id="trow" class="total-row"></div>
+  </div>
+
+  <!-- AKUN PAGE -->
+  <div class="page-section" id="section-akun">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:10px">
+      <div>
+        <div style="font-size:13px;color:var(--text3)" id="akun-count-txt"></div>
+      </div>
+      <input type="text" id="akun-srch" placeholder="🔍  Cari akun..." oninput="renderAkunGrid()" style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:8px 13px;font-size:14px;font-family:'DM Sans',sans-serif;color:var(--text);outline:none;min-width:200px">
+    </div>
+    <div class="akun-grid" id="akun-grid"></div>
+  </div>
+</div>
+
+<!-- DETAIL PANEL -->
+<div class="detail-overlay" id="detailOverlay">
+  <div class="detail-panel" id="detailPanel">
+    <div class="detail-hdr">
+      <div class="detail-hdr-left">
+        <div class="detail-project-name" id="dp-name"></div>
+        <div class="detail-badges" id="dp-badges"></div>
+      </div>
+      <button class="detail-close" onclick="closeDetail()">✕ Tutup</button>
+    </div>
+    <div class="detail-body">
+
+      <!-- Info -->
+      <div class="detail-section">
+        <div class="detail-section-title">Informasi Proyek</div>
+        <div class="detail-grid" id="dp-info"></div>
+      </div>
+
+      <!-- Progress -->
+      <div class="detail-section">
+        <div class="detail-section-title">Progress Keseluruhan</div>
+        <div class="detail-prog-big">
+          <div style="display:flex;align-items:baseline;gap:6px;margin-bottom:8px">
+            <span class="detail-prog-done" id="dp-done"></span>
+            <span class="detail-prog-sep">/</span>
+            <span class="detail-prog-total" id="dp-total"></span>
+            <span style="font-size:12px;color:var(--text3);margin-left:4px">task</span>
+            <span class="detail-prog-pct" id="dp-pct"></span>
+          </div>
+          <div class="detail-prog-bar-big"><div class="detail-prog-fill-big" id="dp-progbar"></div></div>
+        </div>
+      </div>
+
+      <!-- Tasks -->
+      <div class="detail-section">
+        <div class="detail-section-title">Daftar Task</div>
+        <div class="task-add-row">
+          <input type="text" id="task-input" placeholder="Nama task baru..." onkeydown="if(event.key==='Enter')addTask()">
+          <select id="task-cat">
+            <option>Daily</option><option>Weekly</option><option>One-time</option><option>Bridge</option><option>Swap</option><option>Stake</option><option>Mint NFT</option><option>Social</option><option>Quiz</option><option>Lainnya</option>
+          </select>
+          <button class="btn btn-success-sm btn-sm" onclick="addTask()">+ Tambah</button>
+        </div>
+        <div class="task-list" id="task-list"></div>
+      </div>
+
+      <!-- Wallets -->
+      <div class="detail-section">
+        <div class="detail-section-title">Wallet Terdaftar</div>
+        <div class="wallet-add-row">
+          <input type="text" id="wallet-input" placeholder="0x... atau alamat wallet" onkeydown="if(event.key==='Enter')addWallet()">
+          <input type="text" id="wallet-label" placeholder="Label (cth: Main)" style="max-width:120px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:7px 10px;font-size:12px;font-family:'DM Sans',sans-serif;color:var(--text);outline:none">
+          <button class="btn btn-success-sm btn-sm" onclick="addWallet()">+ Add</button>
+        </div>
+        <div class="wallet-list" id="wallet-list"></div>
+      </div>
+
+      <!-- Activity Log -->
+      <div class="detail-section">
+        <div class="detail-section-title">Activity Log</div>
+        <div class="log-add-row">
+          <input type="text" id="log-input" placeholder="Catat aktivitas hari ini..." onkeydown="if(event.key==='Enter')addLog()">
+          <button class="btn btn-success-sm btn-sm" onclick="addLog()">+ Log</button>
+        </div>
+        <div class="log-list" id="log-list"></div>
+      </div>
+
+      <!-- Social Media -->
+      <div class="detail-section">
+        <div class="detail-section-title">Sosial Media Proyek</div>
+        <div class="socmed-add-row">
+          <select id="socmed-type">
+            <option value="twitter">🐦 Twitter/X</option>
+            <option value="discord">💬 Discord</option>
+            <option value="telegram">✈️ Telegram</option>
+            <option value="github">🐙 GitHub</option>
+            <option value="medium">📝 Medium</option>
+            <option value="youtube">▶️ YouTube</option>
+            <option value="linkedin">💼 LinkedIn</option>
+            <option value="reddit">👾 Reddit</option>
+            <option value="website">🌐 Website</option>
+            <option value="docs">📄 Docs</option>
+            <option value="other">🔗 Lainnya</option>
+          </select>
+          <input type="text" id="socmed-input" placeholder="URL atau @username..." onkeydown="if(event.key==='Enter')addSocmed()">
+          <button class="btn btn-success-sm btn-sm" onclick="addSocmed()">+ Add</button>
+        </div>
+        <div class="socmed-grid" id="socmed-list"></div>
+      </div>
+
+      <!-- Notes -->
+      <div class="detail-section">
+        <div class="detail-section-title">Catatan & Strategi</div>
+        <div class="detail-notes-box" id="dp-notes" style="min-height:60px"></div>
+      </div>
+
+      <!-- Actions -->
+      <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:0.5rem;border-top:1px solid var(--border)">
+        <button class="btn btn-ghost btn-sm" onclick="editFromDetail()">✏️ Edit Proyek</button>
+        <button class="btn btn-danger-sm btn-sm" onclick="deleteFromDetail()">🗑 Hapus Proyek</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AKUN DETAIL OVERLAY -->
+<div class="akun-detail-overlay" id="akunDetailOverlay">
+  <div class="akun-detail-panel" id="akunDetailPanel">
+    <div class="detail-hdr">
+      <div class="detail-hdr-left">
+        <div class="detail-project-name" id="adp-name"></div>
+        <div class="detail-badges" id="adp-tags"></div>
+      </div>
+      <button class="detail-close" onclick="closeAkunDetail()">✕ Tutup</button>
+    </div>
+    <div class="detail-body">
+      <div class="detail-section">
+        <div class="detail-section-title">Info Akun</div>
+        <div id="adp-info"></div>
+      </div>
+      <div class="detail-section">
+        <div class="detail-section-title">Wallet / Address</div>
+        <div class="wallet-add-row">
+          <input type="text" id="akun-wallet-input" placeholder="0x... atau alamat wallet" onkeydown="if(event.key==='Enter')addAkunWallet()">
+          <input type="text" id="akun-wallet-label" placeholder="Label" style="max-width:110px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:7px 10px;font-size:12px;font-family:'DM Sans',sans-serif;color:var(--text);outline:none">
+          <button class="btn btn-success-sm btn-sm" onclick="addAkunWallet()">+ Add</button>
+        </div>
+        <div class="wallet-list" id="adp-wallet-list"></div>
+      </div>
+      <!-- Akun Sosial -->
+      <div class="detail-section">
+        <div class="detail-section-title">Akun Sosial & Email</div>
+        <div class="socmed-add-row" style="margin-bottom:10px">
+          <select id="akun-sosmed-type">
+            <option value="email">📧 Email</option>
+            <option value="twitter">🐦 X / Twitter</option>
+            <option value="telegram">✈️ Telegram</option>
+            <option value="discord">💬 Discord</option>
+            <option value="medium">📝 Medium</option>
+            <option value="reddit">👾 Reddit</option>
+            <option value="github">🐙 GitHub</option>
+            <option value="linkedin">💼 LinkedIn</option>
+            <option value="youtube">▶️ YouTube</option>
+            <option value="tiktok">🎵 TikTok</option>
+            <option value="instagram">📸 Instagram</option>
+            <option value="other">🔗 Lainnya</option>
+          </select>
+          <input type="text" id="akun-sosmed-input" placeholder="Username, email, atau URL..." onkeydown="if(event.key==='Enter')addAkunSosmed()">
+          <button class="btn btn-success-sm btn-sm" onclick="addAkunSosmed()">+ Add</button>
+        </div>
+        <div id="adp-sosmed-list"></div>
+      </div>
+      <div class="detail-section">
+        <div class="detail-section-title">Proyek yang Diikuti</div>
+        <div id="adp-projects"></div>
+      </div>
+      <div class="detail-section">
+        <div class="detail-section-title">Catatan Akun</div>
+        <div class="detail-notes-box" id="adp-notes" style="min-height:60px"></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:0.5rem;border-top:1px solid var(--border)">
+        <button class="btn btn-ghost btn-sm" onclick="editAkunFromDetail()">✏️ Edit Akun</button>
+        <button class="btn btn-danger-sm btn-sm" onclick="deleteAkunFromDetail()">🗑 Hapus Akun</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AKUN ADD/EDIT MODAL -->
+<div class="modal-overlay" id="akun-modal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h3 id="akun-modal-title">Tambah Akun Baru</h3>
+      <button class="modal-close" onclick="closeAkunModal()">✕</button>
+    </div>
+    <div class="sep">Identitas Akun</div>
+    <div class="form-row"><label>Nama Akun *</label><input id="af-name" placeholder="cth: Akun Utama, Akun #2, Burner 1..."></div>
+    <div class="fg2">
+      <div class="form-row"><label>Emoji / Avatar</label><input id="af-emoji" placeholder="cth: 👤 🦊 🔥 ⚡" maxlength="4"></div>
+      <div class="form-row"><label>Warna Kartu</label>
+        <select id="af-color">
+          <option value="#b66dff">💜 Ungu</option>
+          <option value="#00e5ff">🩵 Cyan</option>
+          <option value="#00ffb3">💚 Hijau</option>
+          <option value="#ffc166">🟡 Amber</option>
+          <option value="#ff85c2">🩷 Pink</option>
+          <option value="#6e8bff">💙 Biru</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row"><label>Deskripsi / Label</label><input id="af-desc" placeholder="cth: Akun farming utama, high value airdrop..."></div>
+    <div class="sep">Proyek yang Diikuti</div>
+    <div class="form-row"><label>Pilih Proyek (bisa lebih dari satu)</label>
+      <div id="af-projects-list" style="display:flex;flex-direction:column;gap:6px;max-height:160px;overflow-y:auto;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:10px"></div>
+    </div>
+    <div class="sep">Catatan</div>
+    <div class="form-row"><label>Catatan / Strategi Akun</label>
+      <textarea id="af-notes" placeholder="Strategi khusus untuk akun ini, seed phrase hint, dll..."></textarea>
+    </div>
+    <div class="modal-btns">
+      <button class="btn btn-ghost" onclick="closeAkunModal()">Batal</button>
+      <button class="btn btn-primary" onclick="saveAkun()">Simpan Akun</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD/EDIT MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h3 id="modal-title">Tambah Proyek Baru</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="sep">Info Proyek</div>
+    <div class="form-row"><label>Nama Proyek *</label><input id="f-name" placeholder="cth: zkSync Era, LayerZero..."></div>
+    <div class="fg2">
+      <div class="form-row"><label>Chain / Network</label>
+        <select id="f-chain">
+          <option>Ethereum</option><option>Solana</option><option>Arbitrum</option><option>Optimism</option>
+          <option>Base</option><option>zkSync</option><option>Sui</option><option>Aptos</option>
+          <option>Cosmos</option><option>BNB Chain</option><option>Polygon</option><option>Starknet</option>
+          <option>Scroll</option><option>Linea</option><option>Monad</option><option>TON</option><option>Lainnya</option>
+        </select>
+      </div>
+      <div class="form-row"><label>Tipe Airdrop</label>
+        <select id="f-type">
+          <option>Testnet</option><option>Mainnet</option><option>Social Task</option>
+          <option>DeFi</option><option>NFT</option><option>Gaming</option><option>Infrastructure</option>
+        </select>
+      </div>
+    </div>
+    <div class="fg2">
+      <div class="form-row"><label>Status</label>
+        <select id="f-status">
+          <option>Active</option><option>Claim</option><option>Done</option><option>Waiting</option><option>Dead</option>
+        </select>
+      </div>
+      <div class="form-row"><label>Prioritas</label>
+        <select id="f-priority"><option>High</option><option>Medium</option><option>Low</option><option>Unknown</option></select>
+      </div>
+    </div>
+    <div class="sep">Task & Reward</div>
+    <div class="fg3">
+      <div class="form-row"><label>Task Selesai</label><input id="f-done" type="number" min="0" placeholder="0"></div>
+      <div class="form-row"><label>Total Task</label><input id="f-total" type="number" min="1" placeholder="10"></div>
+      <div class="form-row"><label>Est. Reward (USD)</label><input id="f-reward" placeholder="500 / TBA"></div>
+    </div>
+    <div class="form-row"><label>Jumlah Akun Ikut Airdrop</label><input id="f-accounts" type="number" min="0" placeholder="cth: 3 (berapa akun yang kamu pakai)"></div>
+    <div class="sep">Jadwal & Link</div>
+    <div class="fg2">
+      <div class="form-row"><label>Deadline</label><input id="f-deadline" type="date"></div>
+      <div class="form-row"><label>Link / Website</label><input id="f-link" placeholder="https://..."></div>
+    </div>
+    <div class="fg2">
+      <div class="form-row"><label>Token / Ticker</label><input id="f-token" placeholder="cth: ZK, OP, ARB"></div>
+      <div class="form-row"><label>Funding / Valuasi</label><input id="f-funding" placeholder="cth: $50M Series A"></div>
+    </div>
+    <div class="form-row"><label>Catatan / Strategi</label>
+      <textarea id="f-notes" placeholder="Strategi, task penting, info lainnya..."></textarea>
+    </div>
+    <div class="modal-btns">
+      <button class="btn btn-ghost" onclick="closeModal()">Batal</button>
+      <button class="btn btn-primary" onclick="saveProject()">Simpan Proyek</button>
+    </div>
+  </div>
+</div>
+
+<!-- GOOGLE SHEETS SYNC MODAL -->
+<div class="modal-overlay" id="gsync-modal">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-hdr">
+      <h3>🟢 Sinkronisasi Google Sheets</h3>
+      <button class="modal-close" onclick="closeGSyncModal()">✕</button>
+    </div>
+
+    <!-- Status bar -->
+    <div class="gsync-bar" id="gsync-status-bar">
+      <div class="gsync-dot disconnected" id="gsync-dot"></div>
+      <span class="gsync-status" id="gsync-status-txt">Belum terhubung</span>
+    </div>
+
+    <!-- Step 1 -->
+    <div class="sep">Langkah 1 — Buat Google Apps Script</div>
+    <p style="font-size:13px;color:var(--text2);line-height:1.8;margin-bottom:10px">
+      Buka <a href="https://sheets.google.com" target="_blank" style="color:#00e5ff">Google Sheets</a> baru → klik menu <strong>Extensions → Apps Script</strong> → hapus semua kode yang ada → paste kode di bawah ini:
+    </p>
+    <div style="position:relative">
+      <textarea id="gas-code-box" readonly style="width:100%;height:120px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:10px;font-size:11px;font-family:'DM Mono',monospace;color:var(--text2);resize:none;outline:none"></textarea>
+      <button onclick="copyGASCode()" class="btn btn-ghost btn-sm" style="position:absolute;top:8px;right:8px;font-size:11px">📋 Copy</button>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="sep" style="margin-top:14px">Langkah 2 — Deploy sebagai Web App</div>
+    <ol style="font-size:13px;color:var(--text2);line-height:2;padding-left:18px;margin-bottom:10px">
+      <li>Klik <strong>Deploy → New deployment</strong></li>
+      <li>Pilih type: <strong>Web app</strong></li>
+      <li>Execute as: <strong>Me</strong> · Who has access: <strong>Anyone</strong></li>
+      <li>Klik <strong>Deploy</strong> → izinkan akses Google</li>
+      <li>Copy <strong>Web app URL</strong> yang muncul</li>
+    </ol>
+
+    <!-- Step 3 -->
+    <div class="sep">Langkah 3 — Tempel URL di sini</div>
+    <div style="display:flex;gap:8px;margin-bottom:6px">
+      <input type="text" id="gsync-url-input" class="gsync-url-input" placeholder="https://script.google.com/macros/s/AKf.../exec">
+      <button class="btn btn-success-sm" onclick="testGSyncURL()">Test</button>
+      <button class="btn btn-primary btn-sm" onclick="saveGSyncURL()">Simpan</button>
+    </div>
+    <p style="font-size:11px;color:var(--text3)">URL disimpan lokal di browser kamu. Tidak dikirim ke mana-mana selain Google Sheets kamu sendiri.</p>
+
+    <!-- Sync now -->
+    <div class="sep" style="margin-top:14px">Sinkronisasi Manual</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-ghost btn-sm" onclick="syncNow('sync_projects')">📊 Sync Proyek</button>
+      <button class="btn btn-ghost btn-sm" onclick="syncNow('sync_akun')">👤 Sync Akun</button>
+      <button class="btn btn-primary btn-sm" onclick="syncNow('sync_all')">⚡ Sync Semua Sekarang</button>
+    </div>
+    <div id="gsync-log" style="margin-top:10px;font-size:12px;color:var(--text3);font-family:'DM Mono',monospace;min-height:20px"></div>
+
+    <div class="modal-btns" style="margin-top:14px">
+      <button class="btn btn-ghost" onclick="closeGSyncModal()">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──
+let projects = JSON.parse(localStorage.getItem('w3v3_proj')||'null') || [
+  {id:1,name:'zkSync Era',chain:'zkSync',type:'Mainnet',status:'Active',done:8,total:10,reward:'~500',priority:'High',deadline:'2025-04-15',link:'https://zksync.io',token:'ZK',funding:'$458M',notes:'Bridge ETH ke zkSync, swap rutin di SyncSwap, mint NFT bulanan. Jaga volume transaksi.',
+   socials:[{type:'twitter',val:'https://twitter.com/zksync'},{type:'discord',val:'https://join.zksync.dev'},{type:'github',val:'https://github.com/matter-labs'}],
+   tasks:[{id:101,name:'Bridge ETH dari Ethereum',cat:'Bridge',done:true},{id:102,name:'Swap di SyncSwap tiap minggu',cat:'Weekly',done:false},{id:103,name:'Mint NFT zkSync',cat:'Mint NFT',done:true},{id:104,name:'Deposit ke Liquidity Pool',cat:'Stake',done:false}],
+   wallets:[{addr:'0xA1b2...C3d4',label:'Main'}],
+   logs:[{id:1001,date:'2024-12-10',text:'Bridge 0.5 ETH, swap USDC>ETH di SyncSwap'},{id:1002,date:'2024-12-17',text:'Mint NFT zkSync Name Service'}]},
+  {id:2,name:'Starknet',chain:'Starknet',type:'Mainnet',status:'Active',done:5,total:10,reward:'~300',priority:'High',deadline:'2025-05-01',link:'https://starknet.io',token:'STRK',funding:'$282M',notes:'Gunakan Argent X. Bridge dan swap rutin. Ikut governance vote.',
+   socials:[{type:'twitter',val:'https://twitter.com/Starknet'},{type:'discord',val:'https://discord.gg/starknet'},{type:'docs',val:'https://docs.starknet.io'}],
+   tasks:[{id:201,name:'Setup Argent X wallet',cat:'One-time',done:true},{id:202,name:'Bridge ke Starknet',cat:'Bridge',done:true},{id:203,name:'Swap di Avnu Exchange',cat:'Weekly',done:false},{id:204,name:'Vote governance proposal',cat:'Social',done:false}],
+   wallets:[],logs:[]},
+  {id:3,name:'LayerZero',chain:'Ethereum',type:'Infrastructure',status:'Waiting',done:10,total:10,reward:'~1000',priority:'High',deadline:'',link:'https://layerzero.network',token:'ZRO',funding:'$263M',notes:'Semua task selesai. Tunggu snapshot & announcement airdrop.',
+   socials:[{type:'twitter',val:'https://twitter.com/LayerZero_Core'},{type:'discord',val:'https://discord-layerzero.netlify.app'},{type:'medium',val:'https://medium.com/layerzero-official'}],
+   tasks:[{id:301,name:'Bridge via Stargate Finance',cat:'Bridge',done:true},{id:302,name:'Transaksi cross-chain minimal 10x',cat:'One-time',done:true}],
+   wallets:[{addr:'0xB2c3...D4e5',label:'Airdrop'},{addr:'0xC3d4...E5f6',label:'Secondary'}],
+   logs:[{id:3001,date:'2024-11-05',text:'10 bridge transaksi selesai via Stargate'}]},
+  {id:4,name:'Base Ecosystem',chain:'Base',type:'DeFi',status:'Active',done:3,total:8,reward:'TBA',priority:'Medium',deadline:'2025-06-30',link:'https://base.org',token:'TBA',funding:'Coinbase',notes:'Mint NFT di Base, gunakan Coinbase Wallet. Aktif di Aerodrome.',
+   socials:[{type:'twitter',val:'https://twitter.com/base'},{type:'discord',val:'https://discord.gg/buildonbase'},{type:'github',val:'https://github.com/base-org'}],
+   tasks:[{id:401,name:'Setup Coinbase Wallet',cat:'One-time',done:true},{id:402,name:'Swap di Aerodrome',cat:'Weekly',done:false},{id:403,name:'Mint Base Name',cat:'Mint NFT',done:true}],
+   wallets:[],logs:[]},
+  {id:5,name:'Galxe Campaign',chain:'BNB Chain',type:'Social Task',status:'Claim',done:5,total:5,reward:'~80',priority:'Medium',deadline:'2025-03-18',link:'https://galxe.com',token:'GAL',funding:'$25M',notes:'Follow Twitter, join Discord, selesaikan semua quiz.',
+   socials:[{type:'twitter',val:'https://twitter.com/Galxe'},{type:'discord',val:'https://discord.gg/galxe'},{type:'telegram',val:'https://t.me/galxe'}],
+   tasks:[{id:501,name:'Follow Twitter resmi',cat:'Social',done:true},{id:502,name:'Join Discord',cat:'Social',done:true},{id:503,name:'Selesaikan semua quiz',cat:'Quiz',done:true}],
+   wallets:[],logs:[{id:5001,date:'2024-12-01',text:'Semua task selesai, tunggu klaim'}]},
+];
+
+let editId = null, sortCol = 'priority', sortDir = 1, activeDetailId = null;
+
+function save(){
+  localStorage.setItem('w3v3_proj', JSON.stringify(projects));
+  const n = new Date();
+  document.getElementById('saved-txt').textContent = 'auto-saved ' + n.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+}
+
+function toast(msg, type=''){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast show' + (type?' '+type:'');
+  setTimeout(()=>t.className='toast', 2600);
+}
+
+// ── HELPERS ──
+function dlInfo(d){
+  if(!d) return {label:'—',cls:'dl-none'};
+  const today=new Date(); today.setHours(0,0,0,0);
+  const dl=new Date(d), diff=Math.ceil((dl-today)/864e5);
+  const fmt=dl.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'2-digit'});
+  if(diff<0) return {label:fmt+' (lewat)',cls:'dl-past'};
+  if(diff<=3) return {label:fmt+' (+'+diff+'h)',cls:'dl-urgent'};
+  if(diff<=7) return {label:fmt+' (+'+diff+'h)',cls:'dl-soon'};
+  return {label:fmt,cls:'dl-ok'};
+}
+function sbadge(s){const m={Active:'b-active',Claim:'b-claim',Done:'b-done',Waiting:'b-wait',Dead:'b-dead'};return `<span class="badge ${m[s]||'b-dead'}">${s}</span>`}
+function pbadge(p){const m={High:'b-high',Medium:'b-med',Low:'b-low',Unknown:'b-unknown'};return `<span class="badge ${m[p]||'b-unknown'}">${p}</span>`}
+function tbadge(t){const m={Testnet:'b-testnet',Mainnet:'b-mainnet','Social Task':'b-social',DeFi:'b-defi',NFT:'b-nft',Gaming:'b-gaming',Infrastructure:'b-infra'};return `<span class="badge ${m[t]||'b-unknown'}">${t||'?'}</span>`}
+function rnum(r){const n=parseFloat((r||'').replace(/[^0-9.]/g,''));return isNaN(n)?-1:n}
+function priOrd(p){return{High:0,Medium:1,Low:2,Unknown:3}[p]??3}
+function stOrd(s){return{Claim:0,Active:1,Waiting:2,Done:3,Dead:4}[s]??5}
+
+// ── STATS ──
+function renderStats(){
+  const total=projects.length, active=projects.filter(p=>p.status==='Active').length;
+  const claim=projects.filter(p=>p.status==='Claim').length, done=projects.filter(p=>p.status==='Done').length;
+  const est=projects.filter(p=>rnum(p.reward)>0).reduce((a,p)=>a+rnum(p.reward),0);
+  const today=new Date(); today.setHours(0,0,0,0);
+  const urg=projects.filter(p=>{if(!p.deadline||p.status==='Done'||p.status==='Dead')return false;const d=Math.ceil((new Date(p.deadline)-today)/864e5);return d>=0&&d<=7}).length;
+  document.getElementById('stats').innerHTML=`
+    <div class="stat"><div style="position:absolute;top:-20px;right:-20px;width:70px;height:70px;border-radius:50%;background:#b66dff;opacity:0.12;pointer-events:none"></div><div class="stat-label">Total Proyek</div><div class="stat-val purple">${total}</div><div class="stat-sub">${projects.filter(p=>p.status==='Dead').length} dead</div></div>
+    <div class="stat"><div style="position:absolute;top:-20px;right:-20px;width:70px;height:70px;border-radius:50%;background:#00ffb3;opacity:0.1;pointer-events:none"></div><div class="stat-label">Aktif</div><div class="stat-val green">${active}</div><div class="stat-sub">${claim} siap diklaim</div></div>
+    <div class="stat"><div style="position:absolute;top:-20px;right:-20px;width:70px;height:70px;border-radius:50%;background:#6e8bff;opacity:0.1;pointer-events:none"></div><div class="stat-label">Selesai</div><div class="stat-val" style="color:#6e8bff">${done}</div><div class="stat-sub">dari ${total} total</div></div>
+    <div class="stat"><div style="position:absolute;top:-20px;right:-20px;width:70px;height:70px;border-radius:50%;background:#ff5050;opacity:0.1;pointer-events:none"></div><div class="stat-label">Deadline &lt;7 hari</div><div class="stat-val ${urg>0?'pink':''}">${urg}</div><div class="stat-sub">perlu perhatian</div></div>
+    <div class="stat"><div style="position:absolute;top:-20px;right:-20px;width:70px;height:70px;border-radius:50%;background:#00e5ff;opacity:0.08;pointer-events:none"></div><div class="stat-label">Est. Total Reward</div><div class="stat-val cyan">$${Math.round(est).toLocaleString()}</div><div class="stat-sub">dari data numerik</div></div>
+  `;
+}
+
+function renderChainFilter(){
+  const chains=[...new Set(projects.map(p=>p.chain))].sort();
+  const sel=document.getElementById('fCh'),cur=sel.value;
+  sel.innerHTML='<option value="">Semua Chain</option>'+chains.map(c=>`<option${cur===c?' selected':''}>${c}</option>`).join('');
+}
+
+// ── TABLE ──
+function renderTable(){
+  renderStats(); renderChainFilter();
+  const q=document.getElementById('srch').value.toLowerCase();
+  const fs=document.getElementById('fSt').value, ft=document.getElementById('fTy').value;
+  const fp=document.getElementById('fPr').value, fc=document.getElementById('fCh').value;
+  const fd=document.getElementById('fDl').value;
+  const today=new Date(); today.setHours(0,0,0,0);
+
+  let list=projects.filter(p=>{
+    if(q&&!p.name.toLowerCase().includes(q))return false;
+    if(fs&&p.status!==fs)return false;
+    if(ft&&p.type!==ft)return false;
+    if(fp&&p.priority!==fp)return false;
+    if(fc&&p.chain!==fc)return false;
+    if(fd){
+      if(fd==='none')return!p.deadline;
+      if(!p.deadline)return false;
+      const diff=Math.ceil((new Date(p.deadline)-today)/864e5);
+      if(fd==='urgent'&&!(diff>=0&&diff<=3))return false;
+      if(fd==='soon'&&!(diff>=0&&diff<=7))return false;
+    }
+    return true;
+  });
+
+  list.sort((a,b)=>{
+    if(sortCol==='name'){const va=a.name.toLowerCase(),vb=b.name.toLowerCase();return va<vb?-sortDir:va>vb?sortDir:0}
+    if(sortCol==='chain'){const va=a.chain.toLowerCase(),vb=b.chain.toLowerCase();return va<vb?-sortDir:va>vb?sortDir:0}
+    if(sortCol==='status')return(stOrd(a.status)-stOrd(b.status))*sortDir;
+    if(sortCol==='priority')return(priOrd(a.priority)-priOrd(b.priority))*sortDir;
+    if(sortCol==='reward')return(rnum(b.reward)-rnum(a.reward))*sortDir;
+    if(sortCol==='accounts')return((parseInt(b.accounts)||0)-(parseInt(a.accounts)||0))*sortDir;
+    if(sortCol==='deadline'){const da=a.deadline?new Date(a.deadline).getTime():9e15,db=b.deadline?new Date(b.deadline).getTime():9e15;return(da-db)*sortDir}
+    return 0;
+  });
+
+  document.getElementById('trow').textContent=`Menampilkan ${list.length} dari ${projects.length} proyek · klik baris untuk detail`;
+  const tb=document.getElementById('tbody');
+  if(!list.length){tb.innerHTML=`<tr><td colspan="10"><div class="empty-state"><div class="empty-icon">🔍</div><p>Tidak ada proyek ditemukan</p></div></td></tr>`;return}
+
+  tb.innerHTML=list.map(p=>{
+    const pct=p.total>0?Math.round(p.done/p.total*100):0;
+    const fillCls=pct===100?'prog-cyan':pct>=60?'prog-cyan':pct>=30?'prog-amber':'prog-red';
+    const dl=dlInfo(p.deadline);
+    const link=p.link?`<a href="${p.link}" target="_blank" class="proj-link" onclick="event.stopPropagation()">↗</a>`:'';
+    const rewardHtml=rnum(p.reward)>0?`<span class="reward-good">$${p.reward}</span>`:`<span class="reward-tba">${p.reward||'TBA'}</span>`;
+    const tasksDone=p.tasks?p.tasks.filter(t=>t.done).length:0, tasksTotal=p.tasks?p.tasks.length:0;
+    return `<tr onclick="openDetail(${p.id})">
+      <td>
+        <div style="font-weight:500;font-size:13px;color:var(--text);margin-bottom:2px">${p.name}</div>
+        <div style="display:flex;align-items:center;gap:6px">${link}${p.token&&p.token!=='TBA'?`<span style="font-size:10px;color:var(--glow-purple);font-family:'DM Mono',monospace;background:rgba(182,109,255,0.08);padding:1px 6px;border-radius:10px;border:1px solid rgba(182,109,255,0.15)">${p.token}</span>`:''}
+        </div>
+      </td>
+      <td><span class="chain-txt">${p.chain}</span></td>
+      <td>${tbadge(p.type)}</td>
+      <td>${sbadge(p.status)}</td>
+      <td class="prog-wrap">
+        <div class="prog-info">${p.done}/${p.total} (${pct}%)</div>
+        <div class="prog-bar"><div class="prog-fill ${fillCls}" style="width:${pct}%"></div></div>
+        ${tasksTotal>0?`<div style="font-size:10px;color:var(--text3);margin-top:3px">📋 ${tasksDone}/${tasksTotal} task</div>`:''}
+      </td>
+      <td><span class="${dl.cls}">${dl.label}</span></td>
+      <td>${rewardHtml}</td>
+      <td><span style="font-family:'DM Mono',monospace;font-size:13px;color:var(--glow-amber)">${p.accounts>0?'👤 '+p.accounts:'<span style="color:var(--text3)">—</span>'}</span></td>
+      <td>${pbadge(p.priority)}</td>
+      <td><div class="act-btns" onclick="event.stopPropagation()">
+        <button class="act-icon" onclick="openEditModal(${p.id})">Edit</button>
+        <button class="del-icon" onclick="delProject(${p.id})" title="Hapus">✕</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function srt(col){
+  if(sortCol===col)sortDir*=-1;else{sortCol=col;sortDir=1}
+  document.querySelectorAll('.si').forEach(el=>el.textContent='↕');
+  const el=document.getElementById('s-'+col);
+  if(el)el.textContent=sortDir===1?'↑':'↓';
+  document.querySelectorAll('thead th').forEach(th=>th.classList.remove('sorted'));
+  const th=document.querySelector(`thead th[onclick="srt('${col}')"]`);
+  if(th)th.classList.add('sorted');
+  renderTable();
+}
+
+// ── DETAIL PANEL ──
+function openDetail(id){
+  activeDetailId=id;
+  renderDetail();
+  document.getElementById('detailOverlay').classList.add('open');
+}
+function closeDetail(){
+  document.getElementById('detailOverlay').classList.remove('open');
+  activeDetailId=null;
+}
+
+function renderDetail(){
+  const p=projects.find(x=>x.id===activeDetailId);
+  if(!p)return;
+  document.getElementById('dp-name').textContent=p.name;
+  document.getElementById('dp-badges').innerHTML=`${sbadge(p.status)} ${tbadge(p.type)} ${pbadge(p.priority)}`;
+
+  const dl=dlInfo(p.deadline);
+  document.getElementById('dp-info').innerHTML=`
+    <div class="detail-field"><div class="detail-field-label">Chain</div><div class="detail-field-val mono">${p.chain}</div></div>
+    <div class="detail-field"><div class="detail-field-label">Token</div><div class="detail-field-val mono" style="color:var(--glow-purple)">${p.token||'TBA'}</div></div>
+    <div class="detail-field"><div class="detail-field-label">Est. Reward</div><div class="detail-field-val mono" style="color:var(--glow-green)">${rnum(p.reward)>0?'$'+p.reward:p.reward||'TBA'}</div></div>
+    <div class="detail-field"><div class="detail-field-label">Funding</div><div class="detail-field-val" style="font-size:13px">${p.funding||'—'}</div></div>
+    <div class="detail-field"><div class="detail-field-label">Deadline</div><div class="detail-field-val"><span class="${dl.cls}">${dl.label}</span></div></div>
+    <div class="detail-field"><div class="detail-field-label">Jumlah Akun</div><div class="detail-field-val mono" style="color:var(--glow-amber)">${p.accounts>0?'👤 '+p.accounts+' akun':'—'}</div></div>
+    <div class="detail-field"><div class="detail-field-label">Website</div><div class="detail-field-val">${p.link?`<a href="${p.link}" target="_blank">${p.link.replace('https://','')}</a>`:'—'}</div></div>
+  `;
+
+  const pct=p.total>0?Math.round(p.done/p.total*100):0;
+  document.getElementById('dp-done').textContent=p.done;
+  document.getElementById('dp-total').textContent=p.total;
+  document.getElementById('dp-pct').textContent=pct+'%';
+  document.getElementById('dp-progbar').style.width=pct+'%';
+
+  renderTasks(); renderWallets(); renderLogs(); renderSocials();
+  document.getElementById('dp-notes').textContent=p.notes||'Belum ada catatan.';
+}
+
+// Tasks
+function renderTasks(){
+  const p=projects.find(x=>x.id===activeDetailId);
+  if(!p)return;
+  if(!p.tasks)p.tasks=[];
+  const el=document.getElementById('task-list');
+  if(!p.tasks.length){el.innerHTML=`<div style="color:var(--text3);font-size:13px;padding:12px 0">Belum ada task. Tambah task di atas.</div>`;return}
+  el.innerHTML=p.tasks.map(t=>`
+    <div class="task-item ${t.done?'done-task':''}">
+      <div class="task-check ${t.done?'checked':''}" onclick="toggleTask(${t.id})">${t.done?'✓':''}</div>
+      <div class="task-content">
+        <div class="task-name">${t.name}</div>
+        <div class="task-meta">
+          <span class="task-cat">${t.cat||'Lainnya'}</span>
+          ${t.freq?`<span class="task-freq">${t.freq}</span>`:''}
+        </div>
+      </div>
+      <button class="task-del" onclick="deleteTask(${t.id})">✕</button>
+    </div>
+  `).join('');
+}
+
+function addTask(){
+  const p=projects.find(x=>x.id===activeDetailId);
+  if(!p)return;
+  const name=document.getElementById('task-input').value.trim();
+  if(!name)return;
+  if(!p.tasks)p.tasks=[];
+  p.tasks.push({id:Date.now(),name,cat:document.getElementById('task-cat').value,done:false});
+  syncTaskCount(p);
+  document.getElementById('task-input').value='';
+  save(); renderDetail(); renderTable();
+  toast('Task ditambahkan','success');
+}
+
+function toggleTask(tid){
+  const p=projects.find(x=>x.id===activeDetailId);
+  if(!p||!p.tasks)return;
+  const t=p.tasks.find(x=>x.id===tid);
+  if(t){t.done=!t.done; syncTaskCount(p); save(); renderDetail(); renderTable();}
+}
+
+function deleteTask(tid){
+  const p=projects.find(x=>x.id===activeDetailId);
+  if(!p||!p.tasks)return;
+  p.tasks=p.tasks.filter(x=>x.id!==tid);
+  syncTaskCount(p); save(); renderDetail(); renderTable();
+}
+
+function syncTaskCount(p){
+  if(!p.tasks)return;
+  p.done=p.tasks.filter(t=>t.done).length;
+  p.total=p.tasks.length||p.total;
+}
+
+// Wallets
+function renderWallets(){
+  const p=projects.find(x=>x.id===activeDetailId);
+  if(!p)return;
+  if(!p.wallets)p.wallets=[];
+  const el=document.getElementById('wallet-list');
+  if(!p.wallets.length){el.innerHTML=`<div style="color:var(--text3);font-size:13px;padding:8px 0">Belum ada wallet terdaftar.</div>`;return}
+  el.innerHTML=p.wallets.map((w,i)=>`
+    <div class="wallet-item">
+      <div class="wallet-addr">${w.addr}</div>
+      ${w.label?`<div class="wallet-label">${w.label}</div>`:''}
+      <button class="wallet-del" onclick="deleteWallet(${i})">✕</button>
+    </div>
+  `).join('');
+}
+
+function addWallet(){
+  const p=projects.find(x=>x.id===activeDetailId);
+  if(!p)return;
+  const addr=document.getElementById('wallet-input').value.trim();
+  if(!addr)return;
+  if(!p.wallets)p.wallets=[];
+  p.wallets.push({addr,label:document.getElementById('wallet-label').value.trim()});
+  document.getElementById('wallet-input').value='';
+  document.getElementById('wallet-label').value='';
+  save(); renderWallets();
+  toast('Wallet ditambahkan','success');
+}
+
+function deleteWallet(idx){
+  const p=projects.find(x=>x.id===activeDetailId);
+  if(!p||!p.wallets)return;
+  p.wallets.splice(idx,1); save(); renderWallets();
+}
+
+// Logs
+function renderLogs(){
+  const p=projects.find(x=>x.id===activeDetailId);
+  if(!p)return;
+  if(!p.logs)p.logs=[];
+  const el=document.getElementById('log-list');
+  if(!p.logs.length){el.innerHTML=`<div style="color:var(--text3);font-size:13px;padding:8px 0">Belum ada log aktivitas.</div>`;return}
+  const sorted=[...p.logs].reverse();
+  el.innerHTML=sorted.map(l=>`
+    <div class="log-item">
+      <div class="log-date">${l.date||''}</div>
+      <div class="log-text">${l.text}</div>
+      <button class="log-del" onclick="deleteLog(${l.id})">✕</button>
+    </div>
+  `).join('');
+}
+
+function addLog(){
+  const p=projects.find(x=>x.id===activeDetailId);
+  if(!p)return;
+  const text=document.getElementById('log-input').value.trim();
+  if(!text)return;
+  if(!p.logs)p.logs=[];
+  const today=new Date().toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});
+  p.logs.push({id:Date.now(),date:today,text});
+  document.getElementById('log-input').value='';
+  save(); renderLogs();
+  toast('Log disimpan','success');
+}
+
+function deleteLog(lid){
+  const p=projects.find(x=>x.id===activeDetailId);
+  if(!p||!p.logs)return;
+  p.logs=p.logs.filter(x=>x.id!==lid); save(); renderLogs();
+}
+
+// Social Media
+const socmedMeta={
+  twitter:{icon:'🐦',label:'Twitter/X',color:'#1d9bf0',bg:'rgba(29,155,240,0.1)'},
+  discord:{icon:'💬',label:'Discord',color:'#7289da',bg:'rgba(114,137,218,0.1)'},
+  telegram:{icon:'✈️',label:'Telegram',color:'#2aabee',bg:'rgba(42,171,238,0.1)'},
+  github:{icon:'🐙',label:'GitHub',color:'#e0e0e0',bg:'rgba(224,224,224,0.08)'},
+  medium:{icon:'📝',label:'Medium',color:'#00ab6c',bg:'rgba(0,171,108,0.1)'},
+  youtube:{icon:'▶️',label:'YouTube',color:'#ff0000',bg:'rgba(255,0,0,0.1)'},
+  linkedin:{icon:'💼',label:'LinkedIn',color:'#0077b5',bg:'rgba(0,119,181,0.1)'},
+  reddit:{icon:'👾',label:'Reddit',color:'#ff4500',bg:'rgba(255,69,0,0.1)'},
+  website:{icon:'🌐',label:'Website',color:'#00e5ff',bg:'rgba(0,229,255,0.08)'},
+  docs:{icon:'📄',label:'Docs',color:'#c990ff',bg:'rgba(201,144,255,0.08)'},
+  other:{icon:'🔗',label:'Link',color:'#b0bcd8',bg:'rgba(176,188,216,0.08)'},
+};
+
+function renderSocials(){
+  const p=projects.find(x=>x.id===activeDetailId);
+  if(!p)return;
+  if(!p.socials)p.socials=[];
+  const el=document.getElementById('socmed-list');
+  if(!p.socials.length){el.innerHTML=`<div style="color:var(--text3);font-size:13px;padding:8px 0;grid-column:1/-1">Belum ada sosial media. Tambah di atas.</div>`;return}
+  el.innerHTML=p.socials.map((s,i)=>{
+    const m=socmedMeta[s.type]||socmedMeta.other;
+    const isUrl=s.val.startsWith('http');
+    const display=isUrl?s.val.replace(/^https?:\/\//,'').replace(/\/$/,''):s.val;
+    return `<div class="socmed-item" style="cursor:default">
+      <div class="socmed-icon" style="background:${m.bg};color:${m.color}">${m.icon}</div>
+      <div class="socmed-info">
+        <div class="socmed-name">${m.label}</div>
+        <div class="socmed-val">${isUrl?`<a href="${s.val}" target="_blank" style="color:${m.color};text-decoration:none;font-size:13px">${display}</a>`:`<span style="color:${m.color}">${s.val}</span>`}</div>
+      </div>
+      <button class="socmed-del" onclick="deleteSocmed(${i})">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function addSocmed(){
+  const p=projects.find(x=>x.id===activeDetailId);
+  if(!p)return;
+  const val=document.getElementById('socmed-input').value.trim();
+  if(!val)return;
+  if(!p.socials)p.socials=[];
+  p.socials.push({type:document.getElementById('socmed-type').value, val});
+  document.getElementById('socmed-input').value='';
+  save(); renderSocials();
+  toast('Sosmed ditambahkan ✓','success');
+}
+
+function deleteSocmed(idx){
+  const p=projects.find(x=>x.id===activeDetailId);
+  if(!p||!p.socials)return;
+  p.socials.splice(idx,1); save(); renderSocials();
+}
+
+// ── ADD/EDIT MODAL ──
+function openAddModal(){
+  editId=null;
+  document.getElementById('modal-title').textContent='Tambah Proyek Baru';
+  ['f-name','f-done','f-total','f-reward','f-link','f-notes','f-deadline','f-token','f-funding','f-accounts'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('f-chain').value='Ethereum';
+  document.getElementById('f-type').value='Mainnet';
+  document.getElementById('f-status').value='Active';
+  document.getElementById('f-priority').value='Medium';
+  document.getElementById('modal').classList.add('open');
+}
+
+function openEditModal(id){
+  editId=id;
+  const p=projects.find(x=>x.id===id);
+  document.getElementById('modal-title').textContent='Edit Proyek';
+  document.getElementById('f-name').value=p.name;
+  document.getElementById('f-chain').value=p.chain;
+  document.getElementById('f-type').value=p.type||'Mainnet';
+  document.getElementById('f-status').value=p.status;
+  document.getElementById('f-done').value=p.done;
+  document.getElementById('f-total').value=p.total;
+  document.getElementById('f-reward').value=p.reward;
+  document.getElementById('f-priority').value=p.priority;
+  document.getElementById('f-deadline').value=p.deadline||'';
+  document.getElementById('f-link').value=p.link||'';
+  document.getElementById('f-token').value=p.token||'';
+  document.getElementById('f-funding').value=p.funding||'';
+  document.getElementById('f-notes').value=p.notes||'';
+  document.getElementById('f-accounts').value=p.accounts||'';
+  document.getElementById('modal').classList.add('open');
+}
+
+function editFromDetail(){
+  if(activeDetailId) openEditModal(activeDetailId);
+}
+
+function closeModal(){document.getElementById('modal').classList.remove('open')}
+
+function saveProject(){
+  const name=document.getElementById('f-name').value.trim();
+  if(!name){alert('Nama proyek harus diisi!');return}
+  const existing=editId?projects.find(x=>x.id===editId):{};
+  const obj={
+    id:editId||Date.now(),
+    name,
+    chain:document.getElementById('f-chain').value,
+    type:document.getElementById('f-type').value,
+    status:document.getElementById('f-status').value,
+    done:parseInt(document.getElementById('f-done').value)||0,
+    total:parseInt(document.getElementById('f-total').value)||10,
+    reward:document.getElementById('f-reward').value||'TBA',
+    priority:document.getElementById('f-priority').value,
+    deadline:document.getElementById('f-deadline').value,
+    link:document.getElementById('f-link').value,
+    token:document.getElementById('f-token').value,
+    funding:document.getElementById('f-funding').value,
+    notes:document.getElementById('f-notes').value,
+    accounts:parseInt(document.getElementById('f-accounts').value)||0,
+    tasks:existing.tasks||[],
+    wallets:existing.wallets||[],
+    logs:existing.logs||[],
+    socials:existing.socials||[],
+  };
+  if(editId) projects=projects.map(p=>p.id===editId?obj:p);
+  else projects.push(obj);
+  save(); closeModal(); renderTable();
+  if(activeDetailId===editId){activeDetailId=obj.id;renderDetail();}
+  toast(editId?'Proyek diperbarui ✓':'Proyek ditambahkan ✓','success');
+}
+
+function delProject(id){
+  if(confirm('Hapus proyek ini?')){
+    projects=projects.filter(p=>p.id!==id);
+    save(); renderTable();
+    if(activeDetailId===id) closeDetail();
+    toast('Proyek dihapus');
+  }
+}
+
+function deleteFromDetail(){
+  if(activeDetailId) delProject(activeDetailId);
+}
+
+// ── EXPORT/IMPORT ──
+function exportCSV(){
+  const h=['Nama','Chain','Tipe','Token','Status','Task Selesai','Total Task','%','Est Reward','Prioritas','Jumlah Akun','Deadline','Funding','Link','Catatan'];
+  const rows=projects.map(p=>[
+    `"${p.name}"`,p.chain,p.type||'',p.token||'',p.status,p.done,p.total,
+    p.total>0?Math.round(p.done/p.total*100)+'%':'0%',
+    p.reward||'TBA',p.priority,p.accounts||0,p.deadline||'',p.funding||'',
+    `"${p.link||''}"`,`"${(p.notes||'').replace(/"/g,"'")}"`
+  ]);
+  const csv=[h.join(','),...rows.map(r=>r.join(','))].join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));
+  a.download='airdrop_'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click(); toast('Export CSV berhasil ✓','success');
+}
+
+function exportJSON(){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(projects,null,2)],{type:'application/json'}));
+  a.download='w3backup_'+new Date().toISOString().slice(0,10)+'.json';
+  a.click(); toast('Backup JSON berhasil ✓','success');
+}
+
+function importJSON(input){
+  const file=input.files[0]; if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const data=JSON.parse(e.target.result);
+      if(!Array.isArray(data))throw new Error();
+      if(confirm(`Import ${data.length} proyek? Akan digabung dengan data yang ada.`)){
+        const ids=new Set(projects.map(p=>p.id));
+        projects=[...projects,...data.filter(p=>!ids.has(p.id))];
+        save(); renderTable(); toast(`${data.length} proyek diimport ✓`,'success');
+      }
+    }catch{alert('File tidak valid.');}
+    input.value='';
+  };
+  reader.readAsText(file);
+}
+
+// Close on overlay click
+document.getElementById('detailOverlay').addEventListener('click',function(e){if(e.target===this)closeDetail()});
+document.getElementById('modal').addEventListener('click',function(e){if(e.target===this)closeModal()});
+document.getElementById('akunDetailOverlay').addEventListener('click',function(e){if(e.target===this)closeAkunDetail()});
+document.getElementById('akun-modal').addEventListener('click',function(e){if(e.target===this)closeAkunModal()});
+
+// ── TAB NAVIGATION ──
+let currentTab = 'dashboard';
+function switchTab(tab){
+  currentTab = tab;
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  document.querySelectorAll('.page-section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('section-'+tab).classList.add('active');
+  document.getElementById('hdr-btns-dashboard').style.display = tab==='dashboard'?'flex':'none';
+  document.getElementById('hdr-btns-akun').style.display = tab==='akun'?'flex':'none';
+  if(tab==='dashboard'){
+    document.getElementById('page-title').textContent='Airdrop Dashboard';
+    document.getElementById('page-sub').textContent='Pantau semua proyek web3, task, wallet & reward kamu';
+  } else {
+    document.getElementById('page-title').textContent='Manajemen Akun';
+    document.getElementById('page-sub').textContent='Kelola semua akun yang kamu gunakan untuk ikut airdrop';
+    renderAkunGrid();
+  }
+}
+
+// ── AKUN DATA ──
+let akunList = JSON.parse(localStorage.getItem('w3_akun')||'[]');
+let editAkunId = null, activeAkunId = null;
+
+const AVATAR_COLORS = ['#b66dff','#00e5ff','#00ffb3','#ffc166','#ff85c2','#6e8bff'];
+function akunColor(a){ return a.color || AVATAR_COLORS[akunList.indexOf(a)%AVATAR_COLORS.length] || '#b66dff'; }
+
+function saveAkunData(){
+  localStorage.setItem('w3_akun', JSON.stringify(akunList));
+  const n=new Date();
+  document.getElementById('saved-txt').textContent='auto-saved '+n.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+}
+
+// ── RENDER AKUN GRID ──
+function renderAkunGrid(){
+  const q = (document.getElementById('akun-srch')?.value||'').toLowerCase();
+  let list = akunList.filter(a=> !q || a.name.toLowerCase().includes(q) || (a.desc||'').toLowerCase().includes(q));
+  document.getElementById('akun-count-txt').textContent = `${list.length} akun terdaftar · klik kartu untuk detail`;
+
+  const grid = document.getElementById('akun-grid');
+  if(!list.length){
+    grid.innerHTML=`<div class="akun-empty" style="grid-column:1/-1"><div class="empty-icon">👤</div><p>${q?'Tidak ada akun ditemukan':'Belum ada akun. Klik "Tambah Akun" untuk mulai.'}</p></div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map(a=>{
+    const col = akunColor(a);
+    const emoji = a.emoji || '👤';
+    const projNames = (a.projectIds||[]).map(id=>projects.find(p=>p.id===id)?.name).filter(Boolean);
+    const wallets = a.wallets||[];
+    return `<div class="akun-card" onclick="openAkunDetail(${a.id})">
+      <div class="akun-card-hdr">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="akun-avatar" style="background:${col}22;border:1px solid ${col}44;color:${col}">${emoji}</div>
+          <div>
+            <div class="akun-name">${a.name}</div>
+            <div class="akun-desc">${a.desc||'Tidak ada deskripsi'}</div>
+          </div>
+        </div>
+        <div onclick="event.stopPropagation()" style="display:flex;gap:5px">
+          <button class="act-icon" onclick="openEditAkunModal(${a.id})">Edit</button>
+          <button class="del-icon" onclick="delAkun(${a.id})" title="Hapus">✕</button>
+        </div>
+      </div>
+      ${wallets.length?`<div class="akun-wallets">
+        ${wallets.slice(0,2).map(w=>`<div class="akun-wallet-row"><span class="akun-wallet-addr">${w.addr}</span><span class="akun-wallet-lbl">${w.label||''}</span></div>`).join('')}
+        ${wallets.length>2?`<div style="font-size:11px;color:var(--text3);margin-top:2px">+${wallets.length-2} wallet lainnya</div>`:''}
+      </div>`:'<div style="font-size:12px;color:var(--text3);margin-top:8px">Belum ada wallet</div>'}
+      <div class="akun-projects" style="margin-top:8px">
+        Proyek: <span>${projNames.length>0?projNames.slice(0,3).join(', ')+(projNames.length>3?` +${projNames.length-3} lainnya`:''):'Belum ikut proyek'}</span>
+      </div>
+      ${(a.sosmeds||[]).length?`<div style="display:flex;gap:5px;margin-top:8px;flex-wrap:wrap">${(a.sosmeds||[]).slice(0,5).map(s=>`<span title="${s.val}" style="font-size:14px">${SOSMED_META[s.type]?.icon||'🔗'}</span>`).join('')}${(a.sosmeds||[]).length>5?`<span style="font-size:11px;color:var(--text3)">+${(a.sosmeds||[]).length-5}</span>`:''}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+// ── AKUN MODAL ──
+function openAkunModal(){
+  editAkunId = null;
+  document.getElementById('akun-modal-title').textContent='Tambah Akun Baru';
+  document.getElementById('af-name').value='';
+  document.getElementById('af-emoji').value='';
+  document.getElementById('af-desc').value='';
+  document.getElementById('af-notes').value='';
+  document.getElementById('af-color').value='#b66dff';
+  renderAkunProjectCheckboxes([]);
+  document.getElementById('akun-modal').classList.add('open');
+}
+
+function openEditAkunModal(id){
+  editAkunId = id;
+  const a = akunList.find(x=>x.id===id);
+  if(!a) return;
+  document.getElementById('akun-modal-title').textContent='Edit Akun';
+  document.getElementById('af-name').value = a.name;
+  document.getElementById('af-emoji').value = a.emoji||'';
+  document.getElementById('af-desc').value = a.desc||'';
+  document.getElementById('af-notes').value = a.notes||'';
+  document.getElementById('af-color').value = a.color||'#b66dff';
+  renderAkunProjectCheckboxes(a.projectIds||[]);
+  document.getElementById('akun-modal').classList.add('open');
+}
+
+function renderAkunProjectCheckboxes(selected){
+  const cont = document.getElementById('af-projects-list');
+  if(!projects.length){ cont.innerHTML='<div style="color:var(--text3);font-size:13px">Belum ada proyek. Tambah proyek dulu di Dashboard.</div>'; return; }
+  cont.innerHTML = projects.map(p=>`
+    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;padding:4px 0">
+      <input type="checkbox" value="${p.id}" ${selected.includes(p.id)?'checked':''} style="accent-color:#b66dff;width:15px;height:15px">
+      <span style="font-size:13px;color:var(--text)">${p.name}</span>
+      <span style="font-size:11px;color:var(--text3);margin-left:auto">${p.chain}</span>
+    </label>
+  `).join('');
+}
+
+function closeAkunModal(){ document.getElementById('akun-modal').classList.remove('open'); }
+
+function saveAkun(){
+  const name = document.getElementById('af-name').value.trim();
+  if(!name){alert('Nama akun harus diisi!');return}
+  const checked = [...document.querySelectorAll('#af-projects-list input[type=checkbox]:checked')].map(c=>parseInt(c.value));
+  const obj = {
+    id: editAkunId || Date.now(),
+    name,
+    emoji: document.getElementById('af-emoji').value.trim() || '👤',
+    color: document.getElementById('af-color').value,
+    desc: document.getElementById('af-desc').value,
+    notes: document.getElementById('af-notes').value,
+    projectIds: checked,
+    wallets: editAkunId ? (akunList.find(x=>x.id===editAkunId)?.wallets||[]) : [],
+    sosmeds: editAkunId ? (akunList.find(x=>x.id===editAkunId)?.sosmeds||[]) : [],
+  };
+  if(editAkunId) akunList = akunList.map(a=>a.id===editAkunId?obj:a);
+  else akunList.push(obj);
+  saveAkunData(); closeAkunModal(); renderAkunGrid();
+  if(activeAkunId===editAkunId){activeAkunId=obj.id; renderAkunDetail();}
+  toast(editAkunId?'Akun diperbarui ✓':'Akun ditambahkan ✓','success');
+}
+
+function delAkun(id){
+  if(confirm('Hapus akun ini?')){
+    akunList = akunList.filter(a=>a.id!==id);
+    saveAkunData(); renderAkunGrid();
+    if(activeAkunId===id) closeAkunDetail();
+    toast('Akun dihapus');
+  }
+}
+
+// ── AKUN DETAIL ──
+function openAkunDetail(id){
+  activeAkunId = id;
+  renderAkunDetail();
+  document.getElementById('akunDetailOverlay').classList.add('open');
+}
+function closeAkunDetail(){
+  document.getElementById('akunDetailOverlay').classList.remove('open');
+  activeAkunId = null;
+}
+function editAkunFromDetail(){ if(activeAkunId) openEditAkunModal(activeAkunId); }
+function deleteAkunFromDetail(){ if(activeAkunId) delAkun(activeAkunId); }
+
+function renderAkunDetail(){
+  const a = akunList.find(x=>x.id===activeAkunId);
+  if(!a) return;
+  const col = akunColor(a);
+  document.getElementById('adp-name').textContent = a.name;
+  document.getElementById('adp-tags').innerHTML = `<span style="font-size:12px;padding:3px 10px;border-radius:20px;background:${col}22;color:${col};border:1px solid ${col}44">${a.emoji||'👤'} ${a.desc||'Akun Airdrop'}</span>`;
+  document.getElementById('adp-info').innerHTML = `
+    <div class="detail-grid">
+      <div class="detail-field"><div class="detail-field-label">Nama</div><div class="detail-field-val">${a.name}</div></div>
+      <div class="detail-field"><div class="detail-field-label">Jumlah Wallet</div><div class="detail-field-val mono" style="color:var(--glow-cyan)">${(a.wallets||[]).length} wallet</div></div>
+      <div class="detail-field"><div class="detail-field-label">Akun Sosial</div><div class="detail-field-val mono" style="color:var(--glow-amber)">${(a.sosmeds||[]).length} akun</div></div>
+      <div class="detail-field"><div class="detail-field-label">Proyek</div><div class="detail-field-val mono" style="color:var(--glow-purple)">${(a.projectIds||[]).length} proyek</div></div>
+      <div class="detail-field" style="grid-column:1/-1"><div class="detail-field-label">Proyek Diikuti</div><div class="detail-field-val" style="font-size:13px">${(a.projectIds||[]).map(id=>projects.find(p=>p.id===id)?.name).filter(Boolean).join(', ')||'—'}</div></div>
+    </div>`;
+  renderAkunDetailWallets();
+  renderAkunSosmed();
+  // Projects list
+  const projIds = a.projectIds||[];
+  const projs = projIds.map(id=>projects.find(p=>p.id===id)).filter(Boolean);
+  document.getElementById('adp-projects').innerHTML = projs.length
+    ? projs.map(p=>`<div style="display:flex;align-items:center;gap:8px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:10px 13px;margin-bottom:6px">
+        <span style="font-size:13px;color:var(--text);flex:1">${p.name}</span>
+        ${sbadge(p.status)}
+        <span style="font-size:11px;color:var(--text3);font-family:'DM Mono',monospace">${p.chain}</span>
+      </div>`).join('')
+    : '<div style="color:var(--text3);font-size:13px">Belum ikut proyek apapun.</div>';
+  document.getElementById('adp-notes').textContent = a.notes||'Belum ada catatan.';
+}
+
+function renderAkunDetailWallets(){
+  const a = akunList.find(x=>x.id===activeAkunId);
+  if(!a) return;
+  const list = a.wallets||[];
+  const el = document.getElementById('adp-wallet-list');
+  el.innerHTML = list.length ? list.map((w,i)=>`
+    <div class="wallet-item">
+      <span class="wallet-addr">${w.addr}</span>
+      <span class="wallet-label">${w.label||''}</span>
+      <button class="wallet-del" onclick="deleteAkunWallet(${i})">✕</button>
+    </div>`).join('') : '<div style="color:var(--text3);font-size:13px;padding:8px 0">Belum ada wallet.</div>';
+}
+
+function addAkunWallet(){
+  const a = akunList.find(x=>x.id===activeAkunId); if(!a) return;
+  const addr = document.getElementById('akun-wallet-input').value.trim(); if(!addr) return;
+  if(!a.wallets) a.wallets=[];
+  a.wallets.push({addr, label:document.getElementById('akun-wallet-label').value.trim()});
+  document.getElementById('akun-wallet-input').value='';
+  document.getElementById('akun-wallet-label').value='';
+  saveAkunData(); renderAkunDetailWallets(); renderAkunDetail();
+  toast('Wallet ditambahkan ✓','success');
+}
+
+function deleteAkunWallet(idx){
+  const a = akunList.find(x=>x.id===activeAkunId); if(!a) return;
+  a.wallets.splice(idx,1); saveAkunData(); renderAkunDetailWallets();
+}
+
+// ── AKUN SOSMED ──
+const SOSMED_META = {
+  email:     {icon:'📧', label:'Email',     color:'#ffc166'},
+  twitter:   {icon:'🐦', label:'X/Twitter', color:'#1d9bf0'},
+  telegram:  {icon:'✈️', label:'Telegram',  color:'#26a5e4'},
+  discord:   {icon:'💬', label:'Discord',   color:'#5865f2'},
+  medium:    {icon:'📝', label:'Medium',    color:'#b0bcd8'},
+  reddit:    {icon:'👾', label:'Reddit',    color:'#ff4500'},
+  github:    {icon:'🐙', label:'GitHub',    color:'#b0bcd8'},
+  linkedin:  {icon:'💼', label:'LinkedIn',  color:'#0a66c2'},
+  youtube:   {icon:'▶️', label:'YouTube',   color:'#ff0000'},
+  tiktok:    {icon:'🎵', label:'TikTok',    color:'#ff0050'},
+  instagram: {icon:'📸', label:'Instagram', color:'#e1306c'},
+  other:     {icon:'🔗', label:'Lainnya',   color:'#6e7da0'},
+};
+
+function renderAkunSosmed(){
+  const a = akunList.find(x=>x.id===activeAkunId); if(!a) return;
+  const list = a.sosmeds||[];
+  const el = document.getElementById('adp-sosmed-list');
+  if(!list.length){el.innerHTML='<div style="color:var(--text3);font-size:13px;padding:6px 0">Belum ada akun sosial.</div>';return;}
+  el.innerHTML = `<div class="socmed-grid">${list.map((s,i)=>{
+    const m = SOSMED_META[s.type]||SOSMED_META.other;
+    return `<div class="socmed-item" style="position:relative">
+      <div class="socmed-icon" style="background:${m.color}18;color:${m.color}">${m.icon}</div>
+      <div class="socmed-info">
+        <div class="socmed-name">${m.label}</div>
+        <div class="socmed-val" title="${s.val}">${s.val}</div>
+      </div>
+      <button class="socmed-del" onclick="deleteAkunSosmed(${i})" title="Hapus">✕</button>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function addAkunSosmed(){
+  const a = akunList.find(x=>x.id===activeAkunId); if(!a) return;
+  const val = document.getElementById('akun-sosmed-input').value.trim(); if(!val) return;
+  if(!a.sosmeds) a.sosmeds=[];
+  a.sosmeds.push({type:document.getElementById('akun-sosmed-type').value, val});
+  document.getElementById('akun-sosmed-input').value='';
+  saveAkunData(); renderAkunSosmed(); renderAkunDetail();
+  toast('Akun sosial ditambahkan ✓','success');
+}
+
+function deleteAkunSosmed(idx){
+  const a = akunList.find(x=>x.id===activeAkunId); if(!a) return;
+  a.sosmeds.splice(idx,1); saveAkunData(); renderAkunSosmed(); renderAkunDetail();
+}
+
+// ── GOOGLE SHEETS SYNC ──
+const GAS_CODE = `// W3 Airdrop Tracker — Google Apps Script
+// Paste di: Extensions > Apps Script
+const SHEET_PROJECTS = "Proyek Airdrop";
+const SHEET_AKUN     = "Daftar Akun";
+const HDR_PROJECTS   = ["ID","Nama","Chain","Tipe","Token","Status","Task Selesai","Total Task","%","Est. Reward","Prioritas","Deadline","Funding","Link","Catatan","Update"];
+const HDR_AKUN       = ["ID","Nama","Emoji","Deskripsi","Wallet","Sosmed","Proyek Diikuti","Catatan","Update"];
+function doPost(e){try{const b=JSON.parse(e.postData.contents),ss=SpreadsheetApp.getActiveSpreadsheet();if(b.action==="sync_projects"||b.action==="sync_all")syncSheet(ss,SHEET_PROJECTS,HDR_PROJECTS,b.projects,rowProject);if(b.action==="sync_akun"||b.action==="sync_all")syncSheet(ss,SHEET_AKUN,HDR_AKUN,b.akun,rowAkun);return out({ok:true})}catch(err){return out({ok:false,error:err.message})}}
+function doGet(){return out({ok:true,message:"W3 Tracker connected ✓"})}
+function out(o){return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON)}
+function syncSheet(ss,name,hdrs,data,fn){let s=ss.getSheetByName(name)||ss.insertSheet(name);s.clearContents();const h=s.getRange(1,1,1,hdrs.length);h.setValues([hdrs]);h.setFontWeight("bold");h.setBackground("#1a1a2e");h.setFontColor("#c990ff");s.setFrozenRows(1);if(!data||!data.length)return;s.getRange(2,1,data.length,hdrs.length).setValues(data.map(fn));for(let i=1;i<=hdrs.length;i++)s.autoResizeColumn(i)}
+function rowProject(p){const pct=p.total>0?Math.round(p.done/p.total*100)+"%":"0%";return[p.id,p.name||"",p.chain||"",p.type||"",p.token||"",p.status||"",p.done||0,p.total||0,pct,p.reward||"TBA",p.priority||"",p.deadline||"",p.funding||"",p.link||"",p.notes||"",new Date().toLocaleString("id-ID")]}
+function rowAkun(a){return[a.id,a.name||"",a.emoji||"",a.desc||"",(a.wallets||[]).map(w=>w.addr+(w.label?"|"+w.label:"")).join(" ; "),(a.sosmeds||[]).map(s=>s.type+"|"+s.val).join(" ; "),(a.projectIds||[]).join(", "),a.notes||"",new Date().toLocaleString("id-ID")]}`;
+
+let gSyncURL = localStorage.getItem('w3_gsync_url') || '';
+let gSyncEnabled = !!gSyncURL;
+
+function openGSyncModal(){
+  document.getElementById('gas-code-box').value = GAS_CODE;
+  document.getElementById('gsync-url-input').value = gSyncURL;
+  updateGSyncUI();
+  document.getElementById('gsync-modal').classList.add('open');
+}
+function closeGSyncModal(){ document.getElementById('gsync-modal').classList.remove('open'); }
+document.getElementById('gsync-modal').addEventListener('click',function(e){if(e.target===this)closeGSyncModal()});
+
+function copyGASCode(){
+  navigator.clipboard.writeText(GAS_CODE).then(()=>toast('Kode Apps Script dicopy ✓','success'));
+}
+
+function saveGSyncURL(){
+  const url = document.getElementById('gsync-url-input').value.trim();
+  if(!url){ alert('URL tidak boleh kosong!'); return; }
+  if(!url.includes('script.google.com')){ alert('URL tidak valid. Pastikan menggunakan URL Google Apps Script.'); return; }
+  gSyncURL = url;
+  gSyncEnabled = true;
+  localStorage.setItem('w3_gsync_url', url);
+  updateGSyncUI();
+  toast('URL disimpan ✓','success');
+}
+
+async function testGSyncURL(){
+  const url = document.getElementById('gsync-url-input').value.trim();
+  if(!url){ alert('Isi URL dulu!'); return; }
+  setGSyncLog('⏳ Menguji koneksi...');
+  try {
+    const res = await fetch(url, {method:'GET', mode:'no-cors'});
+    setGSyncLog('✅ Koneksi berhasil! URL valid.');
+    toast('Koneksi berhasil ✓','success');
+  } catch(err) {
+    setGSyncLog('❌ Gagal terhubung: ' + err.message);
+  }
+}
+
+function updateGSyncUI(){
+  const dot = document.getElementById('gsync-dot');
+  const txt = document.getElementById('gsync-status-txt');
+  const topDot = document.getElementById('gsync-topbar-dot');
+  if(gSyncEnabled && gSyncURL){
+    dot.className='gsync-dot connected';
+    txt.textContent='Terhubung · ' + gSyncURL.slice(0,52) + '...';
+    topDot.style.background='#00ffb3';
+    topDot.style.boxShadow='0 0 6px #00ffb3';
+  } else {
+    dot.className='gsync-dot disconnected';
+    txt.textContent='Belum terhubung — masukkan URL Web App di bawah';
+    topDot.style.background='var(--text3)';
+    topDot.style.boxShadow='none';
+  }
+}
+
+function setGSyncLog(msg){ document.getElementById('gsync-log').textContent = msg; }
+
+async function syncNow(action){
+  if(!gSyncURL){ openGSyncModal(); toast('Atur URL Google Sheets dulu!'); return; }
+  const dot = document.getElementById('gsync-dot');
+  dot.className='gsync-dot syncing';
+  setGSyncLog('⏳ Menyinkronkan...');
+  try {
+    const body = { action, projects, akun: akunList };
+    await fetch(gSyncURL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(body)
+    });
+    dot.className='gsync-dot connected';
+    const label = action==='sync_all'?'Semua data':action==='sync_projects'?'Proyek':'Akun';
+    setGSyncLog('✅ ' + label + ' berhasil disinkronkan ke Google Sheets · ' + new Date().toLocaleTimeString('id-ID'));
+    toast('Sync ke Google Sheets berhasil ✓','success');
+  } catch(err) {
+    dot.className='gsync-dot disconnected';
+    setGSyncLog('❌ Gagal sync: ' + err.message);
+    toast('Gagal sync: ' + err.message);
+  }
+}
+
+// Auto-sync setiap kali save jika URL sudah terset
+const _origSave = save;
+save = function(){
+  _origSave();
+  if(gSyncEnabled && gSyncURL) syncNow('sync_all');
+};
+const _origSaveAkun = saveAkunData;
+saveAkunData = function(){
+  _origSaveAkun();
+  if(gSyncEnabled && gSyncURL) syncNow('sync_all');
+};
+
+// Init
+updateGSyncUI();
+renderTable();
+</script>
+</body>
+</html>
