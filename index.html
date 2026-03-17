@@ -335,9 +335,75 @@ tbody td{padding:13px 14px;vertical-align:middle;color:var(--text)}
 .gsync-url-input:focus{border-color:rgba(0,255,179,0.4)}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
 
+/* ── LOGIN SCREEN ── */
+.login-screen{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;align-items:center;justify-content:center;padding:1.5rem}
+.login-screen.hidden{display:none}
+.login-box{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-xl);padding:2.5rem;width:min(400px,100%);text-align:center;animation:modalIn 0.3s ease}
+.login-logo{width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,#b66dff,#00e5ff);display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 1.25rem;box-shadow:0 0 28px rgba(182,109,255,0.4)}
+.login-title{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;letter-spacing:-0.02em;background:linear-gradient(135deg,#f4f6ff 30%,#c990ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px}
+.login-sub{font-size:13px;color:var(--text3);margin-bottom:2rem}
+.login-input-wrap{position:relative;margin-bottom:12px}
+.login-input{width:100%;padding:12px 44px 12px 16px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);color:var(--text);font-size:15px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.2s,box-shadow 0.2s;text-align:center;letter-spacing:0.1em}
+.login-input:focus{border-color:rgba(182,109,255,0.5);box-shadow:0 0 0 3px rgba(182,109,255,0.1)}
+.login-eye{position:absolute;right:13px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text3);font-size:16px;padding:2px;line-height:1}
+.login-eye:hover{color:var(--text2)}
+.login-btn{width:100%;padding:12px;font-size:15px;font-family:'Syne',sans-serif;font-weight:700;border-radius:var(--radius);cursor:pointer;border:none;background:linear-gradient(135deg,#b66dff,#6e8bff);color:#fff;box-shadow:0 0 20px rgba(182,109,255,0.3);transition:all 0.2s;letter-spacing:0.02em}
+.login-btn:hover{box-shadow:0 0 30px rgba(182,109,255,0.5);transform:translateY(-1px)}
+.login-err{font-size:12px;color:#ff7070;margin-top:8px;min-height:18px;transition:opacity 0.2s}
+.login-footer{margin-top:1.5rem;font-size:11px;color:var(--text3)}
+.login-shake{animation:shake 0.4s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+
+/* Change password modal */
+.chpw-btn{font-size:11px;color:var(--text3);background:none;border:none;cursor:pointer;text-decoration:underline;font-family:'DM Sans',sans-serif;padding:0}
+.chpw-btn:hover{color:var(--text2)}
+
 </style>
 </head>
 <body>
+
+<!-- LOGIN SCREEN -->
+<div class="login-screen" id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">⬡</div>
+    <div class="login-title">W3 Tracker</div>
+    <div class="login-sub">Masukkan password untuk melanjutkan</div>
+    <div class="login-input-wrap">
+      <input class="login-input" type="password" id="login-pw" placeholder="••••••••"
+        onkeydown="if(event.key==='Enter')doLogin()" autocomplete="current-password">
+      <button class="login-eye" onclick="togglePwVis()" id="login-eye-btn" title="Tampilkan password">👁</button>
+    </div>
+    <button class="login-btn" onclick="doLogin()">Masuk</button>
+    <div class="login-err" id="login-err"></div>
+    <div class="login-footer">
+      Lupa password? <button class="chpw-btn" onclick="showResetHint()">Lihat petunjuk reset</button>
+    </div>
+  </div>
+</div>
+
+<!-- CHANGE PASSWORD MODAL -->
+<div class="modal-overlay" id="chpw-modal">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-hdr">
+      <h3>🔑 Ganti Password</h3>
+      <button class="modal-close" onclick="closeChpwModal()">✕</button>
+    </div>
+    <div class="form-row"><label>Password Lama</label>
+      <input type="password" id="chpw-old" placeholder="Password saat ini">
+    </div>
+    <div class="form-row"><label>Password Baru</label>
+      <input type="password" id="chpw-new" placeholder="Minimal 4 karakter">
+    </div>
+    <div class="form-row"><label>Konfirmasi Password Baru</label>
+      <input type="password" id="chpw-confirm" placeholder="Ulangi password baru">
+    </div>
+    <div class="login-err" id="chpw-err" style="margin-bottom:8px"></div>
+    <div class="modal-btns">
+      <button class="btn btn-ghost" onclick="closeChpwModal()">Batal</button>
+      <button class="btn btn-primary" onclick="doChangePassword()">Simpan Password</button>
+    </div>
+  </div>
+</div>
 
 <div class="topbar">
   <div class="logo">
@@ -350,6 +416,8 @@ tbody td{padding:13px 14px;vertical-align:middle;color:var(--text)}
       <span id="gsync-topbar-dot" style="width:7px;height:7px;border-radius:50%;background:var(--text3);display:inline-block;flex-shrink:0"></span>
       Google Sheets
     </button>
+    <button class="btn btn-ghost btn-sm" onclick="openChpwModal()" title="Ganti Password">🔑</button>
+    <button class="btn btn-ghost btn-sm" onclick="doLogout()" title="Keluar">🚪 Keluar</button>
   </div>
 </div>
 
@@ -1658,7 +1726,99 @@ saveAkunData = function(){
   if(gSyncEnabled && gSyncURL) syncNow('sync_all');
 };
 
+// ── LOGIN / AUTH ──
+const DEFAULT_PW = 'w3tracker'; // password default pertama kali
+const PW_KEY     = 'w3_pw_hash';
+const SESSION_KEY= 'w3_session';
+
+function hashPw(pw){ // simple hash — cukup untuk proteksi ringan
+  let h = 0;
+  for(let i=0;i<pw.length;i++) h = Math.imul(31,h)+pw.charCodeAt(i)|0;
+  return 'h'+Math.abs(h).toString(36);
+}
+
+function getSavedHash(){
+  return localStorage.getItem(PW_KEY) || hashPw(DEFAULT_PW);
+}
+
+function isLoggedIn(){
+  return sessionStorage.getItem(SESSION_KEY) === 'ok';
+}
+
+function checkLogin(){
+  if(isLoggedIn()){
+    document.getElementById('login-screen').classList.add('hidden');
+  }
+  // else: login screen tetap tampil
+}
+
+function doLogin(){
+  const pw = document.getElementById('login-pw').value;
+  const err = document.getElementById('login-err');
+  if(!pw){ err.textContent='Password tidak boleh kosong.'; return; }
+  if(hashPw(pw) === getSavedHash()){
+    sessionStorage.setItem(SESSION_KEY,'ok');
+    document.getElementById('login-screen').classList.add('hidden');
+    err.textContent='';
+    renderTable();
+  } else {
+    err.textContent='Password salah. Coba lagi.';
+    const box = document.getElementById('login-pw');
+    box.classList.add('login-shake');
+    setTimeout(()=>box.classList.remove('login-shake'),400);
+    box.value='';
+    box.focus();
+  }
+}
+
+function doLogout(){
+  if(confirm('Keluar dari W3 Tracker?')){
+    sessionStorage.removeItem(SESSION_KEY);
+    document.getElementById('login-pw').value='';
+    document.getElementById('login-err').textContent='';
+    document.getElementById('login-screen').classList.remove('hidden');
+  }
+}
+
+function togglePwVis(){
+  const inp = document.getElementById('login-pw');
+  const btn = document.getElementById('login-eye-btn');
+  if(inp.type==='password'){inp.type='text';btn.textContent='🙈';}
+  else{inp.type='password';btn.textContent='👁';}
+}
+
+function showResetHint(){
+  alert('Untuk reset password:\n\n1. Buka DevTools browser (F12)\n2. Pilih tab Console\n3. Ketik: localStorage.removeItem("w3_pw_hash")\n4. Tekan Enter → refresh halaman\n5. Password kembali ke default: w3tracker');
+}
+
+// ── CHANGE PASSWORD ──
+function openChpwModal(){
+  document.getElementById('chpw-old').value='';
+  document.getElementById('chpw-new').value='';
+  document.getElementById('chpw-confirm').value='';
+  document.getElementById('chpw-err').textContent='';
+  document.getElementById('chpw-modal').classList.add('open');
+}
+function closeChpwModal(){ document.getElementById('chpw-modal').classList.remove('open'); }
+document.getElementById('chpw-modal').addEventListener('click',function(e){if(e.target===this)closeChpwModal()});
+
+function doChangePassword(){
+  const oldPw  = document.getElementById('chpw-old').value;
+  const newPw  = document.getElementById('chpw-new').value;
+  const confirm= document.getElementById('chpw-confirm').value;
+  const err    = document.getElementById('chpw-err');
+
+  if(hashPw(oldPw) !== getSavedHash()){ err.textContent='Password lama salah.'; return; }
+  if(newPw.length < 4){ err.textContent='Password baru minimal 4 karakter.'; return; }
+  if(newPw !== confirm){ err.textContent='Konfirmasi password tidak cocok.'; return; }
+
+  localStorage.setItem(PW_KEY, hashPw(newPw));
+  closeChpwModal();
+  toast('Password berhasil diubah ✓','success');
+}
+
 // Init
+checkLogin();
 updateGSyncUI();
 renderTable();
 </script>
