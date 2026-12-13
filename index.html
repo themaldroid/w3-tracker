@@ -1100,6 +1100,96 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
   .sidebar.nav-cascade .sidebar-nav>*,.page-section.active,.nav-item.active::before{animation:none}
   .nav-ripple{display:none}
 }
+
+/* ════════ ANALITIK v28 ════════ */
+.an-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:1rem;flex-wrap:wrap}
+.an-stamp{font-size:12px;color:var(--text3)}
+.an-refresh{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--radius);border:1px solid var(--border2);background:var(--bg2);color:var(--text2);font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:border-color .2s,color .2s,transform .2s}
+.an-refresh:hover{border-color:var(--accent1);color:var(--text)}
+.an-refresh:active{transform:scale(.97)}
+.an-refresh svg{width:14px;height:14px;transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.an-refresh:hover svg{transform:rotate(180deg)}
+.an-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.an-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px 20px;min-width:0;transition:border-color .2s}
+.an-card:hover{border-color:var(--border3)}
+.an-wide{grid-column:span 2}
+.an-card h3{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--text);margin:0 0 2px;letter-spacing:-.01em}
+.an-sub{font-size:12px;color:var(--text3);margin-bottom:16px}
+.an-empty{padding:28px 8px;text-align:center;font-size:13px;color:var(--text3);line-height:1.6}
+/* donut */
+.an-donut-wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.an-donut{width:150px;height:150px;flex:none;overflow:visible}
+.an-seg{transition:stroke-dasharray .9s cubic-bezier(.2,.8,.2,1) calc(var(--k,0)*70ms),opacity .2s}
+.an-go .an-seg{stroke-dasharray:var(--len) 100}
+.an-donut[data-hi] .an-seg{opacity:.22}
+.an-donut[data-hi] .an-seg.on{opacity:1}
+.an-donut text{font-family:'Syne',sans-serif;fill:var(--text)}
+.an-donut .an-dn{font-size:9px;font-weight:800}
+.an-donut .an-dl{font-size:2.8px;fill:var(--text3);font-family:'DM Sans',sans-serif}
+.an-leg{flex:1;min-width:140px;display:grid;gap:4px}
+.an-leg-i{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2);padding:5px 8px;border-radius:8px;cursor:default;transition:background .15s}
+.an-leg-i:hover{background:var(--bg4);color:var(--text)}
+.an-leg-i i{width:9px;height:9px;border-radius:3px;flex:none}
+.an-leg-i b{margin-left:auto;font-family:'DM Mono',monospace;font-weight:500;color:var(--text);font-size:13px}
+.an-leg-i small{color:var(--text3);font-size:11px;min-width:34px;text-align:right}
+/* bar horizontal */
+.an-rows{display:grid;gap:12px}
+.an-row-top{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:5px}
+.an-nm{color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.an-val{color:var(--text3);font-family:'DM Mono',monospace;font-size:12px;white-space:nowrap}
+.an-bar{height:8px;border-radius:99px;background:var(--bg4);overflow:hidden}
+.an-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--accent1),var(--accent2,var(--accent1)));transition:width .9s cubic-bezier(.2,.8,.2,1) calc(var(--k,0)*60ms)}
+.an-go .an-bar i{width:var(--w)}
+/* bar vertikal */
+.an-cols{display:flex;align-items:stretch;gap:8px;height:190px;padding-top:6px}
+.an-col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center}
+.an-colbar{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid var(--border2)}
+.an-colbar i{position:relative;display:block;width:min(100%,38px);height:0;min-height:0;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--accent2,var(--accent1)),var(--accent1));transition:height .9s cubic-bezier(.2,.8,.2,1) calc(var(--k,0)*60ms),filter .2s}
+.an-go .an-colbar i{height:var(--h)}
+.an-colbar i.z{background:var(--bg5)}
+.an-col:hover .an-colbar i{filter:brightness(1.25)}
+.an-cv{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);font-size:11px;font-family:'DM Mono',monospace;color:var(--text2);white-space:nowrap}
+.an-cl{font-size:11px;color:var(--text3);margin-top:7px;white-space:nowrap}
+/* perhatian */
+.an-att{display:grid;gap:8px}
+.an-att-i{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--radius);background:var(--bg3);border:1px solid var(--border);font-size:13px;color:var(--text2);animation:anIn .4s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--k,0)*45ms)}
+.an-att-i .ic{font-size:16px;flex:none}
+.an-att-i .tx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.an-att-i .tx b{color:var(--text);font-weight:600}
+.an-tag{font-size:11px;padding:3px 9px;border-radius:99px;border:1px solid transparent;white-space:nowrap;font-weight:500}
+.an-tag.red{background:rgba(255,100,100,.1);color:#ff7070;border-color:rgba(255,100,100,.22)}
+.an-tag.amber{background:rgba(255,193,102,.1);color:#ffc166;border-color:rgba(255,193,102,.22)}
+.an-tag.green{background:rgba(0,255,179,.1);color:#00ffb3;border-color:rgba(0,255,179,.22)}
+.an-tag.purple{background:rgba(201,144,255,.1);color:#c990ff;border-color:rgba(201,144,255,.22)}
+.an-more{font-size:12px;color:var(--text3);text-align:center;margin-top:10px}
+.an-kpis{margin-bottom:14px}
+@keyframes anIn{from{opacity:0;transform:translateY(8px)}}
+@media(max-width:760px){.an-wide{grid-column:span 1}.an-donut{margin:0 auto}}
+@media(prefers-reduced-motion:reduce){.an-seg,.an-bar i,.an-colbar i{transition:none}.an-att-i{animation:none}}
+
+/* ════════ SIDEBAR v30 — grup menu bisa dibuka-tutup ════════ */
+.nav-group-head{position:relative}
+.nav-chev{margin-left:auto;flex:none;width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:7px;color:currentColor;opacity:.55;transition:transform .3s cubic-bezier(.34,1.56,.64,1),background .15s,opacity .15s}
+.nav-chev svg{width:14px;height:14px}
+.nav-chev:hover{opacity:1;background:color-mix(in srgb,currentColor 14%,transparent)}
+.nav-group-head[aria-expanded="true"] .nav-chev{transform:rotate(90deg)}
+.sidebar-nav .nav-group-head::after{display:none!important}
+.nav-head-badge{margin-left:auto;margin-right:2px}
+.nav-head-badge + .nav-chev{margin-left:0}
+.nav-group-head[aria-expanded="true"] .nav-head-badge{display:none!important}
+.nav-sub{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .34s cubic-bezier(.2,.8,.2,1),visibility 0s .34s}
+.nav-sub.open{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .34s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.nav-sub.no-anim,.nav-sub.no-anim .nav-sub-in{transition:none!important}
+.nav-sub-in{min-height:0;overflow:hidden;margin:2px 0 4px 21px;padding-left:5px;border-left:1px solid var(--border2);opacity:0;transform:translateY(-4px);transition:opacity .25s,transform .3s cubic-bezier(.2,.8,.2,1)}
+.nav-sub.open .nav-sub-in{opacity:1;transform:none;transition-delay:.05s}
+.nav-sub .nav-item{padding:7px 10px;font-size:13px}
+.nav-sub .nav-icon{font-size:14px}
+.nav-sub .nav-item .nav-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sidebar.collapsed .nav-chev,.sidebar.collapsed .nav-head-badge{opacity:0;width:0;margin:0;overflow:hidden}
+.sidebar.collapsed .nav-sub-in{margin-left:0;padding-left:0;border-left:none}
+.nav-glider.ready{transition:transform .42s cubic-bezier(.2,.9,.25,1.12),left .3s ease,width .3s ease,height .3s ease,background .25s,border-color .25s,box-shadow .25s,opacity .2s}
+.nav-glider{right:auto}
+@media(prefers-reduced-motion:reduce){.nav-sub,.nav-sub-in,.nav-chev{transition:none!important}}
 </style>
 </head>
 <body>
@@ -1186,6 +1276,25 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
         <span class="nav-icon">📊</span>
         <span class="nav-label">Dashboard</span>
       </button>
+      <div class="nav-group" data-group="proyek">
+        <button class="nav-item nav-group-head" id="nav-proyek" data-head="proyek" aria-expanded="true" onclick="switchTab('proyek');navGroup('proyek',true)">
+          <span class="nav-icon">🗂</span>
+          <span class="nav-label">Proyek</span>
+          <span class="nav-badge nav-head-badge" id="alarm-badge-head" style="display:none">0</span>
+          <span class="nav-chev" role="button" aria-label="Buka/tutup submenu Proyek" onclick="event.stopPropagation();navGroup('proyek')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+        </button>
+        <div class="nav-sub open" data-group="proyek"><div class="nav-sub-in">
+          <button class="nav-item" onclick="openAddModal()">
+            <span class="nav-icon">➕</span>
+            <span class="nav-label">Tambah Proyek</span>
+          </button>
+          <button class="nav-item" id="nav-alarm" onclick="toggleAlarmPanel()">
+            <span class="nav-icon">🔔</span>
+            <span class="nav-label">Alarm Deadline</span>
+            <span class="nav-badge" id="alarm-badge-sidebar" style="display:none">0</span>
+          </button>
+        </div></div>
+      </div>
       <button class="nav-item" id="nav-akun" onclick="switchTab('akun')">
         <span class="nav-icon">👤</span>
         <span class="nav-label">Akun</span>
@@ -1200,57 +1309,60 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
       </button>
 
       <div class="nav-divider"></div>
-      <div class="nav-section-label">Proyek</div>
-      <button class="nav-item" onclick="openAddModal()">
-        <span class="nav-icon">➕</span>
-        <span class="nav-label">Tambah Proyek</span>
-      </button>
-      <button class="nav-item" id="nav-alarm" onclick="toggleAlarmPanel()">
-        <span class="nav-icon">🔔</span>
-        <span class="nav-label">Alarm Deadline</span>
-        <span class="nav-badge" id="alarm-badge-sidebar" style="display:none">0</span>
-      </button>
-
-      <div class="nav-divider"></div>
-      <div class="nav-section-label">Data</div>
-      <button class="nav-item" onclick="exportCSV()">
-        <span class="nav-icon">⬇</span>
-        <span class="nav-label">Export Proyek CSV</span>
-      </button>
-      <button class="nav-item" onclick="exportJSON()">
-        <span class="nav-icon">💾</span>
-        <span class="nav-label">Backup Proyek JSON</span>
-      </button>
-      <button class="nav-item" onclick="exportAkunJSON()">
-        <span class="nav-icon">👤</span>
-        <span class="nav-label">Backup Akun JSON</span>
-      </button>
-      <button class="nav-item" onclick="document.getElementById('imp').click()">
-        <span class="nav-icon">⬆</span>
-        <span class="nav-label">Import Proyek</span>
-      </button>
-      <button class="nav-item" onclick="document.getElementById('imp-akun-side').click()">
-        <span class="nav-icon">⬆</span>
-        <span class="nav-label">Import Akun</span>
-      </button>
+      <div class="nav-group" data-group="data">
+        <button class="nav-item nav-group-head" data-head="data" aria-expanded="false" onclick="navGroup('data')">
+          <span class="nav-icon">🗄</span>
+          <span class="nav-label">Data</span>
+          <span class="nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+        </button>
+        <div class="nav-sub" data-group="data"><div class="nav-sub-in">
+          <button class="nav-item" onclick="exportCSV()">
+            <span class="nav-icon">⬇</span>
+            <span class="nav-label">Export Proyek CSV</span>
+          </button>
+          <button class="nav-item" onclick="exportJSON()">
+            <span class="nav-icon">💾</span>
+            <span class="nav-label">Backup Proyek JSON</span>
+          </button>
+          <button class="nav-item" onclick="exportAkunJSON()">
+            <span class="nav-icon">👤</span>
+            <span class="nav-label">Backup Akun JSON</span>
+          </button>
+          <button class="nav-item" onclick="document.getElementById('imp').click()">
+            <span class="nav-icon">⬆</span>
+            <span class="nav-label">Import Proyek</span>
+          </button>
+          <button class="nav-item" onclick="document.getElementById('imp-akun-side').click()">
+            <span class="nav-icon">⬆</span>
+            <span class="nav-label">Import Akun</span>
+          </button>
+        </div></div>
+      </div>
       <input type="file" id="imp" accept=".json" style="display:none" onchange="importJSON(this)">
       <input type="file" id="imp-akun-side" accept=".json" style="display:none" onchange="importAkunJSON(this)">
 
-      <div class="nav-divider"></div>
-      <div class="nav-section-label">Pengaturan</div>
-      <button class="nav-item" onclick="toggleThemePanel()">
-        <span class="nav-icon">🎨</span>
-        <span class="nav-label">Ganti Tema</span>
-      </button>
-      <button class="nav-item" onclick="openGSyncModal()">
-        <span class="nav-icon"><span id="gsync-topbar-dot" style="width:8px;height:8px;border-radius:50%;background:var(--text3);display:inline-block"></span></span>
-        <span class="nav-label">Google Sheets</span>
-      </button>
-      <button class="nav-item" id="nav-users" onclick="switchTab('users')">
-        <span class="nav-icon">👥</span>
-        <span class="nav-label">Kelola User</span>
-        <span class="nav-badge" id="user-count-badge" style="background:rgba(182,109,255,0.2);color:var(--glow-purple)">0</span>
-      </button>
+      <div class="nav-group" data-group="pengaturan">
+        <button class="nav-item nav-group-head" data-head="pengaturan" aria-expanded="false" onclick="navGroup('pengaturan')">
+          <span class="nav-icon">⚙️</span>
+          <span class="nav-label">Pengaturan</span>
+          <span class="nav-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+        </button>
+        <div class="nav-sub" data-group="pengaturan"><div class="nav-sub-in">
+          <button class="nav-item" onclick="toggleThemePanel()">
+            <span class="nav-icon">🎨</span>
+            <span class="nav-label">Ganti Tema</span>
+          </button>
+          <button class="nav-item" onclick="openGSyncModal()">
+            <span class="nav-icon"><span id="gsync-topbar-dot" style="width:8px;height:8px;border-radius:50%;background:var(--text3);display:inline-block"></span></span>
+            <span class="nav-label">Google Sheets</span>
+          </button>
+          <button class="nav-item" id="nav-users" onclick="switchTab('users')">
+            <span class="nav-icon">👥</span>
+            <span class="nav-label">Kelola User</span>
+            <span class="nav-badge" id="user-count-badge" style="background:rgba(182,109,255,0.2);color:var(--glow-purple)">0</span>
+          </button>
+        </div></div>
+      </div>
     </nav>
 
     <div class="sidebar-footer">
@@ -1332,6 +1444,11 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 
       <!-- DASHBOARD PAGE -->
       <div class="page-section active" id="section-dashboard">
+        <div id="an-root"></div>
+      </div>
+
+      <!-- PROYEK PAGE (daftar proyek: statistik, filter, tabel) -->
+      <div class="page-section" id="section-proyek">
         <div class="stats" id="stats"></div>
         <div class="filter-bar">
           <input type="text" id="srch" placeholder="🔍  Cari proyek..." oninput="renderTable()">
@@ -2991,7 +3108,7 @@ function switchTab(tab){
   if(sec) sec.classList.add('active');
 
   // Update sidebar nav items
-  ['dashboard','akun','rekap','explorer','users'].forEach(t => {
+  ['dashboard','proyek','akun','rekap','explorer','users'].forEach(t => {
     const el = document.getElementById('nav-'+t);
     if(el) el.classList.toggle('active', t === tab);
   });
@@ -2999,12 +3116,13 @@ function switchTab(tab){
   // Update header btns
   ['dashboard','akun','explorer','users'].forEach(t => {
     const el = document.getElementById('hdr-btns-'+t);
-    if(el) el.style.display = t === tab ? 'flex' : 'none';
+    if(el) el.style.display = (t === tab || (t === 'dashboard' && tab === 'proyek')) ? 'flex' : 'none';
   });
 
   // Update page title & sub
   const titles = {
-    dashboard: ['Airdrop Dashboard', 'Pantau semua proyek web3, task, wallet & reward kamu'],
+    dashboard: ['Airdrop Dashboard', 'Ringkasan progres, reward, aktivitas, dan hal yang perlu perhatian'],
+    proyek:    ['Daftar Proyek',     'Pantau semua proyek web3, task, wallet & reward kamu'],
     akun:      ['Manajemen Akun',    'Kelola semua akun yang kamu gunakan untuk ikut airdrop'],
     rekap:     ['Rekap Proyek',      'Lihat daftar proyek per tahun atau per bulan'],
     explorer:  ['Block Explorer',    'Daftar link explorer dari setiap jaringan blockchain'],
@@ -3015,6 +3133,8 @@ function switchTab(tab){
     document.getElementById('page-sub').textContent   = titles[tab][1];
   }
 
+  if(tab === 'dashboard') renderAnalytics();
+  if(tab === 'proyek'){ renderStats(); renderTable(); }
   if(tab === 'akun')     renderAkunGrid();
   if(tab === 'rekap')    rekapInit();
   if(tab === 'explorer' && !explorerLoaded) renderExplorer();
@@ -4870,11 +4990,11 @@ initAlarms();
 
   // dipanggil doLogin saat password benar
   window.hideLoginScreen=function(){
-    if(reduce){ screen.classList.add('hidden'); window.__cascadeNav&&window.__cascadeNav(); return; }
+    if(reduce){ screen.classList.add('hidden'); window.__cascadeNav&&window.__cascadeNav(); if(currentTab==='dashboard') renderAnalytics(); return; }
     screen.classList.add('unlocking');
     const t0=performance.now();
     (function ramp(){ burst=Math.min(1,(performance.now()-t0)/300); if(screen.classList.contains('unlocking')&&burst<1) requestAnimationFrame(ramp); })();
-    setTimeout(()=>window.__cascadeNav&&window.__cascadeNav(),420);
+    setTimeout(()=>{window.__cascadeNav&&window.__cascadeNav(); if(currentTab==='dashboard') renderAnalytics();},420);
     setTimeout(()=>{ screen.classList.add('hidden'); screen.classList.remove('unlocking'); },950);
   };
 })();
@@ -4894,10 +5014,17 @@ initAlarms();
     if(!el){glider.style.opacity='0';return;}
     glider.style.opacity='1';
     glider.style.height=el.offsetHeight+'px';
+    glider.style.left=el.offsetLeft+'px';
+    glider.style.width=el.offsetWidth+'px';
     glider.style.transform='translateY('+el.offsetTop+'px)';
     glider.classList.toggle('is-hover',!!hover);
   }
-  const rest=()=>place(nav.querySelector('.nav-item.active'),false);
+  const rest=()=>{
+    let a=nav.querySelector('.nav-item.active');
+    if(a&&!a.offsetHeight){ const sub=a.closest('.nav-sub'); a=sub?nav.querySelector('[data-head="'+sub.dataset.group+'"]'):null; }
+    place(a,false);
+  };
+  window.__navGlide=()=>{ hovered?place(hovered,true):rest(); };
 
   items.forEach(el=>{
     el.addEventListener('pointerenter',e=>{ if(e.pointerType==='touch')return; hovered=el; place(el,true); });
@@ -4939,6 +5066,227 @@ initAlarms();
     if(open&&!wasOpen) window.__cascadeNav();
     wasOpen=open;
   }).observe(sidebar,{attributes:true,attributeFilter:['class']});
+})();
+</script>
+
+<script>
+/* ════════ v28 — Analitik Dashboard ════════ */
+function anHi(i){
+  const d=document.querySelector('#an-root .an-donut'); if(!d) return;
+  d.querySelectorAll('.an-seg').forEach(c=>c.classList.toggle('on',+c.dataset.i===i));
+  if(i<0) d.removeAttribute('data-hi'); else d.setAttribute('data-hi','1');
+}
+function renderAnalytics(){
+  const root=document.getElementById('an-root'); if(!root) return;
+  const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const P=Array.isArray(projects)?projects:[];
+  const A=(typeof akunList!=='undefined'&&Array.isArray(akunList))?akunList:[];
+  const money=n=>{n=+n||0;const a=Math.abs(n);return a>=1e6?'$'+(n/1e6).toFixed(1)+'M':a>=1e4?'$'+(n/1e3).toFixed(1)+'K':'$'+Math.round(n).toLocaleString('en-US');};
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const now=new Date(); const t0=new Date(); t0.setHours(0,0,0,0);
+  const today=todayStr();
+  const daysTo=d=>Math.ceil((new Date(d)-t0)/864e5);
+
+  if(!P.length){
+    root.innerHTML='<div class="an-card"><div class="an-empty">Belum ada proyek.<br>Tambahkan proyek lewat <b>Tambah Proyek</b> di sidebar, lalu grafik analitik akan muncul di sini.</div></div>';
+    return;
+  }
+
+  /* ── hitung data ── */
+  const alive=P.filter(p=>p.status!=='Dead');
+  const tTot=alive.reduce((a,p)=>a+(+p.total||0),0), tDone=alive.reduce((a,p)=>a+(+p.done||0),0);
+  const avgProg=tTot>0?tDone/tTot*100:0;
+  const open=P.filter(p=>['Active','Claim','Waiting'].includes(p.status));
+  const potensi=open.reduce((a,p)=>a+Math.max(0,rnum(p.reward)),0);
+  const results=A.flatMap(a=>(a.results||[]).map(r=>({...r,akun:a.name})));
+  const gotten=results.filter(r=>r.status!=='Tidak Dapat');
+  const realized=gotten.reduce((a,r)=>a+(+r.usd||0),0);
+  const locked=A.reduce((a,x)=>{try{return a+nextUnlockOf(x).lockedUsd}catch(e){return a}},0);
+  const hit=results.length?gotten.length/results.length*100:null;
+
+  /* status */
+  const ST=[['Active','#00ffb3'],['Claim','#ffc166'],['Waiting','#00e5ff'],['Done','#8ba0ff'],['Dead','#6b7390']]
+    .map(([k,c])=>({k,c,n:P.filter(p=>p.status===k).length}));
+  const stTotal=P.length;
+
+  /* progress per proyek */
+  const prog=P.filter(p=>p.status!=='Dead'&&p.status!=='Done').sort((a,b)=>priOrd(a.priority)-priOrd(b.priority)||a.name.localeCompare(b.name)).slice(0,8);
+
+  /* reward per chain */
+  const byChain={}; open.forEach(p=>{const r=rnum(p.reward); if(r>0) byChain[p.chain||'—']=(byChain[p.chain||'—']||0)+r;});
+  const chains=Object.entries(byChain).sort((a,b)=>b[1]-a[1]).slice(0,7);
+  const chMax=chains.length?chains[0][1]:1;
+
+  /* tipe */
+  const byType={}; P.forEach(p=>{byType[p.type||'—']=(byType[p.type||'—']||0)+1;});
+  const types=Object.entries(byType).sort((a,b)=>b[1]-a[1]);
+  const tyMax=types.length?types[0][1]:1;
+
+  /* aktivitas 8 minggu */
+  const weeks=Array.from({length:8},()=>0);
+  const logs=P.flatMap(p=>p.logs||[]);
+  logs.forEach(l=>{ if(!l.date) return; const d=Math.floor((t0-new Date(l.date+'T00:00:00'))/864e5); if(d>=0&&d<56) weeks[7-Math.floor(d/7)]++; });
+  const wLabel=i=>{const d=new Date(t0.getTime()-(7-i)*7*864e5+864e5*0); const e=new Date(d.getTime()-0); return i===7?'Mg ini':(e.getDate()+'/'+(e.getMonth()+1));};
+  const wLabels=weeks.map((_,i)=>{const d=new Date(t0.getTime()-((7-i)*7-6)*864e5); return i===7?'Mg ini':d.getDate()+'/'+(d.getMonth()+1);});
+  const wMax=Math.max(...weeks,1), wSum=weeks.reduce((a,b)=>a+b,0);
+
+  /* hasil per bulan */
+  const byMonth={}; gotten.forEach(r=>{ if(!r.date) return; const m=r.date.slice(0,7); byMonth[m]=(byMonth[m]||0)+(+r.usd||0); });
+  const months=Object.entries(byMonth).sort((a,b)=>a[0].localeCompare(b[0])).slice(-8);
+  const mMax=months.length?Math.max(...months.map(m=>m[1]),1):1;
+  const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+
+  /* perlu perhatian */
+  const att=[];
+  P.forEach(p=>{
+    if(p.status==='Done'||p.status==='Dead') return;
+    if(p.deadline){ const d=daysTo(p.deadline);
+      if(d<0) att.push({w:0,ic:'🚨',tx:`<b>${esc(p.name)}</b> melewati deadline`,tag:`lewat ${-d} hari`,c:'red'});
+      else if(d<=7) att.push({w:1,ic:'⏰',tx:`<b>${esc(p.name)}</b> mendekati deadline`,tag:d===0?'hari ini':`${d} hari lagi`,c:d<=3?'red':'amber'});
+    }
+  });
+  P.filter(p=>p.status==='Claim').forEach(p=>att.push({w:2,ic:'🎁',tx:`<b>${esc(p.name)}</b> siap di-claim`,tag:'Claim',c:'green'}));
+  A.forEach(a=>{ try{ const u=nextUnlockOf(a); if(u.ready>0) att.push({w:2,ic:'🔓',tx:`<b>${esc(a.name)}</b>: ${u.ready} termin vesting siap di-claim`,tag:'Vesting',c:'purple'}); }catch(e){} });
+  let stale=0;
+  P.filter(p=>p.status==='Active').forEach(p=>{
+    if(stale>=4) return;
+    const ds=(p.logs||[]).map(l=>l.date).filter(Boolean).sort(); const last=ds[ds.length-1];
+    if(!last){ att.push({w:3,ic:'💤',tx:`<b>${esc(p.name)}</b> belum punya log aktivitas`,tag:'belum ada log',c:'amber'}); stale++; return; }
+    const g=Math.round((t0-new Date(last+'T00:00:00'))/864e5);
+    if(g>14){ att.push({w:3,ic:'💤',tx:`<b>${esc(p.name)}</b> tidak ada aktivitas`,tag:`${g} hari`,c:'amber'}); stale++; }
+  });
+  att.sort((a,b)=>a.w-b.w);
+  const attShow=att.slice(0,8);
+
+  /* ── render ── */
+  const kpi=(label,to,fmt,cls,sub,col)=>`<div class="stat"><div style="position:absolute;top:-20px;right:-20px;width:70px;height:70px;border-radius:50%;background:${col};opacity:.12;pointer-events:none"></div><div class="stat-label">${label}</div><div class="stat-val ${cls} an-count" data-to="${to}" data-fmt="${fmt}">0</div><div class="stat-sub">${sub}</div></div>`;
+
+  let acc=0;
+  const segs=ST.filter(s=>s.n>0).map((s,i)=>{const len=s.n/stTotal*100; const c=`<circle class="an-seg" data-i="${ST.indexOf(s)}" cx="21" cy="21" r="15.9155" fill="none" stroke="${s.c}" stroke-width="5" stroke-dasharray="0 100" stroke-dashoffset="${(-acc).toFixed(3)}" transform="rotate(-90 21 21)" style="--len:${Math.max(len-(ST.filter(x=>x.n>0).length>1?.9:0),.2).toFixed(2)};--k:${i}"/>`; acc+=len; return c;}).join('');
+  const legend=ST.map((s,i)=>`<div class="an-leg-i" onmouseenter="anHi(${i})" onmouseleave="anHi(-1)"><i style="background:${s.c}"></i>${s.k}<b>${s.n}</b><small>${Math.round(s.n/stTotal*100)}%</small></div>`).join('');
+
+  const progHTML=prog.length?`<div class="an-rows">${prog.map((p,i)=>{const t=+p.total||0,d=+p.done||0,pc=t>0?Math.round(d/t*100):0;return `<div><div class="an-row-top"><span class="an-nm">${esc(p.name)}</span><span class="an-val">${d}/${t} · ${pc}%</span></div><div class="an-bar"><i style="--w:${pc}%;--k:${i}"></i></div></div>`}).join('')}</div>`
+    :'<div class="an-empty">Tidak ada proyek aktif.</div>';
+
+  const chainHTML=chains.length?`<div class="an-rows">${chains.map(([n,v],i)=>`<div><div class="an-row-top"><span class="an-nm">${esc(n)}</span><span class="an-val">${money(v)}</span></div><div class="an-bar"><i style="--w:${Math.max(v/chMax*100,3).toFixed(1)}%;--k:${i}"></i></div></div>`).join('')}</div>`
+    :'<div class="an-empty">Belum ada estimasi reward pada proyek aktif.</div>';
+
+  const typeHTML=`<div class="an-rows">${types.map(([n,v],i)=>`<div><div class="an-row-top"><span class="an-nm">${esc(n)}</span><span class="an-val">${v} proyek</span></div><div class="an-bar"><i style="--w:${(v/tyMax*100).toFixed(1)}%;--k:${i}"></i></div></div>`).join('')}</div>`;
+
+  const actHTML=wSum>0?`<div class="an-cols">${weeks.map((v,i)=>`<div class="an-col" title="${v} catatan"><div class="an-colbar"><i class="${v?'':'z'}" style="--h:${v?Math.max(v/wMax*82,6).toFixed(1):2}%;--k:${i}">${v?`<span class="an-cv">${v}</span>`:''}</i></div><span class="an-cl">${wLabels[i]}</span></div>`).join('')}</div>`
+    :'<div class="an-empty">Belum ada log aktivitas dalam 8 minggu terakhir.<br>Catat aktivitas harian di panel detail proyek.</div>';
+
+  const monHTML=months.length?`<div class="an-cols">${months.map(([m,v],i)=>{const [y,mm]=m.split('-');return `<div class="an-col" title="${money(v)}"><div class="an-colbar"><i style="--h:${Math.max(v/mMax*82,6).toFixed(1)}%;--k:${i}"><span class="an-cv">${money(v)}</span></i></div><span class="an-cl">${BLN[+mm-1]} ${y.slice(2)}</span></div>`}).join('')}</div>`
+    :'<div class="an-empty">Belum ada hasil airdrop yang bertanggal.<br>Catat hasil di panel detail akun.</div>';
+
+  const attHTML=attShow.length?`<div class="an-att">${attShow.map((x,i)=>`<div class="an-att-i" style="--k:${i}"><span class="ic">${x.ic}</span><span class="tx">${x.tx}</span><span class="an-tag ${x.c}">${x.tag}</span></div>`).join('')}</div>${att.length>attShow.length?`<div class="an-more">+${att.length-attShow.length} lainnya</div>`:''}`
+    :'<div class="an-empty">🎉 Tidak ada yang mendesak saat ini.</div>';
+
+  root.classList.remove('an-go');
+  root.innerHTML=`
+    <div class="an-top">
+      <span class="an-stamp">Diperbarui ${now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})} · ${P.length} proyek · ${A.length} akun</span>
+      <button class="an-refresh" onclick="renderAnalytics()" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>Segarkan</button>
+    </div>
+    <div class="stats an-kpis">
+      ${kpi('Progress Task',avgProg,'pct','purple',`${tDone} dari ${tTot} task selesai`,'#b66dff')}
+      ${kpi('Potensi Reward',potensi,'usd','cyan',`${open.length} proyek berjalan`,'#00e5ff')}
+      ${kpi('Hasil Airdrop',realized,'usd','green',`${gotten.length} dari ${results.length} catatan`,'#00ffb3')}
+      ${kpi('Masih Terkunci',locked,'usd','',`di jadwal vesting`,'#6e8bff')}
+      ${kpi('Tingkat Berhasil',hit==null?0:hit,'pct','',hit==null?'belum ada hasil dicatat':'catatan yang dapat airdrop','#ffc166')}
+    </div>
+    <div class="an-grid">
+      <div class="an-card"><h3>Status Proyek</h3><div class="an-sub">Sebaran semua proyek</div>
+        <div class="an-donut-wrap"><svg class="an-donut" viewBox="0 0 42 42" role="img" aria-label="Diagram status proyek"><circle cx="21" cy="21" r="15.9155" fill="none" stroke="var(--bg4)" stroke-width="5"/>${segs}<text class="an-dn" x="21" y="22.6" text-anchor="middle">${stTotal}</text><text class="an-dl" x="21" y="27" text-anchor="middle">proyek</text></svg><div class="an-leg">${legend}</div></div></div>
+      <div class="an-card an-wide"><h3>Perlu Perhatian</h3><div class="an-sub">Deadline, claim, vesting, dan proyek yang sepi aktivitas</div>${attHTML}</div>
+      <div class="an-card an-wide"><h3>Progress Task per Proyek</h3><div class="an-sub">Proyek berjalan, urut prioritas</div>${progHTML}</div>
+      <div class="an-card"><h3>Potensi Reward per Chain</h3><div class="an-sub">Total estimasi dari proyek berjalan</div>${chainHTML}</div>
+      <div class="an-card"><h3>Aktivitas 8 Minggu</h3><div class="an-sub">${wSum} catatan log, per 7 hari</div>${actHTML}</div>
+      <div class="an-card"><h3>Hasil Airdrop per Bulan</h3><div class="an-sub">Total USD berdasarkan tanggal catatan</div>${monHTML}</div>
+      <div class="an-card"><h3>Tipe Proyek</h3><div class="an-sub">Jumlah proyek per tipe</div>${typeHTML}</div>
+    </div>`;
+
+  /* animasi masuk: batang, donut, dan hitung naik */
+  const go=()=>root.classList.add('an-go');
+  if(reduce) go(); else requestAnimationFrame(()=>requestAnimationFrame(go));
+  root.querySelectorAll('.an-count').forEach(el=>{
+    const to=+el.dataset.to||0,f=el.dataset.fmt;
+    const fmt=v=>f==='usd'?money(v):Math.round(v)+'%';
+    if(reduce){el.textContent=fmt(to);return;}
+    const st=performance.now(),D=900;
+    (function step(t){const k=Math.min(1,(t-st)/D),e=1-Math.pow(1-k,3);el.textContent=fmt(to*e);if(k<1&&el.isConnected)requestAnimationFrame(step);})(st);
+  });
+}
+</script>
+
+<script>
+/* v29 — Dashboard = analitik; render awal dan segarkan saat data disimpan */
+(function(){
+  try{ renderAnalytics(); }catch(e){ console.error(e); }
+  let t=0;
+  ['save','saveAkunData'].forEach(n=>{
+    const o=window[n]; if(typeof o!=='function') return;
+    window[n]=function(){
+      const r=o.apply(this,arguments);
+      clearTimeout(t); t=setTimeout(()=>{ if(currentTab==='dashboard') renderAnalytics(); },200);
+      return r;
+    };
+  });
+})();
+</script>
+
+<script>
+/* ════════ v30 — grup menu sidebar ════════ */
+(function(){
+  const KEY='w3_navgroups';
+  let st={proyek:true,data:false,pengaturan:false};
+  try{ st={...st,...JSON.parse(localStorage.getItem(KEY)||'{}')}; }catch(e){}
+  const subs=[...document.querySelectorAll('.nav-sub')];
+  function apply(name,open){
+    const sub=document.querySelector('.nav-sub[data-group="'+name+'"]');
+    const head=document.querySelector('[data-head="'+name+'"]');
+    if(!sub) return;
+    sub.classList.toggle('open',open);
+    if(head) head.setAttribute('aria-expanded',open?'true':'false');
+  }
+  function follow(ms){
+    const t=performance.now();
+    (function f(){ window.__navGlide&&window.__navGlide(); if(performance.now()-t<ms) requestAnimationFrame(f); })();
+  }
+  // keadaan awal tanpa animasi
+  subs.forEach(x=>x.classList.add('no-anim'));
+  Object.keys(st).forEach(k=>apply(k,!!st[k]));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ subs.forEach(x=>x.classList.remove('no-anim')); window.__navGlide&&window.__navGlide(); }));
+
+  window.navGroup=function(name,open){
+    const sub=document.querySelector('.nav-sub[data-group="'+name+'"]'); if(!sub) return;
+    const want=open===undefined?!sub.classList.contains('open'):!!open;
+    if(want===sub.classList.contains('open')) return;
+    apply(name,want); st[name]=want;
+    try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){}
+    follow(520);
+  };
+  // tab di dalam grup otomatis membuka grupnya
+  const _sw=window.switchTab;
+  if(typeof _sw==='function') window.switchTab=function(tab){
+    const r=_sw.apply(this,arguments);
+    if(tab==='proyek') navGroup('proyek',true);
+    if(tab==='users') navGroup('pengaturan',true);
+    return r;
+  };
+  // panah kiri/kanan di kepala grup
+  document.querySelectorAll('.nav-group-head').forEach(h=>h.addEventListener('keydown',e=>{
+    const g=h.dataset.head;
+    if(e.key==='ArrowRight'){ e.preventDefault(); navGroup(g,true); }
+    if(e.key==='ArrowLeft'){ e.preventDefault(); navGroup(g,false); }
+  }));
+  // badge alarm ikut tampil di kepala "Proyek" saat grup tertutup
+  const src=document.getElementById('alarm-badge-sidebar'), dst=document.getElementById('alarm-badge-head');
+  if(src&&dst){
+    const sync=()=>{ dst.textContent=src.textContent; dst.style.display=src.style.display==='none'?'none':''; };
+    new MutationObserver(sync).observe(src,{attributes:true,childList:true,characterData:true,subtree:true});
+    sync();
+  }
 })();
 </script>
 </body>
